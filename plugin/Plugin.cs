@@ -291,6 +291,21 @@ namespace MusicBeePlugin
                 case NotificationType.PluginStartup:
                     // perform startup initialisation
                     Debug.WriteLine($"[mbz_MusicBrainzSync] Plugin initialised - version: {stringVer} ");
+                    bool MeBMigrationNeeded =
+                        (!plugin.Properties.Settings.Default.MetaBrainzMigrationDone
+                        && !string.IsNullOrEmpty(Settings.Default.refreshToken));
+
+                    if (MeBMigrationNeeded)
+                    {
+                        // all that's needed is to clear the refresh token.
+                        plugin.Properties.Settings.Default.refreshToken = string.Empty;
+                        MessageBox.Show("You have been logged out from mb_MusicBrainz due to a migration to MetaBrainz. Please log in again to continue using the plugin.", "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        Debug.WriteLine("[mb_MusicBrainzSync] Initialisation: No migration needed as user is logged out or migration already done.");
+                    }
+
                     if (!string.IsNullOrEmpty(plugin.Properties.Settings.Default.refreshToken))
                     {
                         mbApiInterface.MB_SetBackgroundTaskMessage($"mb_MusicBrainzSync: Logged in as {mbz.user}");
@@ -298,6 +313,11 @@ namespace MusicBeePlugin
 
                     break;
             }
+        }
+
+        public void ClearRefreshTokenIfNeeded()
+        {
+            
         }
 
 
