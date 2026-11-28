@@ -326,6 +326,11 @@ namespace plugin
             return oauthService.GetAuthenticationURL();
         }
 
+        public void StartOAuth()
+        {
+            oauthService.StartOAuthProcess();
+        }
+
         // # User authentication functions
         /// <summary>
         /// Authenticates the user, only refreshing the refresh token if the user has authenticated before.

@@ -359,10 +359,10 @@ namespace MusicBeePlugin
         // # Plugin config panel events
         private void mbzAuthLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
-            // Test this functionality in WINE, too. This should just load the default web browser but, idk.
-
+            
             string mbzAuthUrl = mbz.GetAuthenticationURL();
             OpenURL(mbzAuthUrl);
+            mbz.StartOAuth();
 
         }
 

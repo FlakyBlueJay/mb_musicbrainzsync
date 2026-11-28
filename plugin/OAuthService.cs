@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace plugin
 {
@@ -34,11 +34,20 @@ namespace plugin
             "musicbrainz:rating"
         };
 
+        HttpListener listener = new HttpListener();
+        
         private Dictionary<string, string> _states = new Dictionary<string, string>();
 
         public OAuthService(MusicBrainzService musicBrainzService)
         {
             this.musicBrainzService = musicBrainzService;
+            // TODO allow port rotation
+            listener.Prefixes.Add("http://127.0.0.1:8080/");
+        }
+
+        public void StartOAuthProcess()
+        {
+            StartListener();
         }
 
         public string GetAuthenticationURL()
@@ -65,6 +74,66 @@ namespace plugin
                 paramCounter++;
             }
             return authURL;
+        }
+
+        private void StartListener()
+        {
+            listener.Start();
+            IAsyncResult result = listener.BeginGetContext(
+                new AsyncCallback(ListenerCallback), listener);
+            Debug.WriteLine("Started listener request");
+            bool processComplete = result.AsyncWaitHandle.WaitOne(300000);
+            if (!processComplete)
+            {
+                Debug.WriteLine("[OAuthService] StartListener: User timed out. Figure out how to signal this.");
+            }
+            //listener.Close();
+            // TODO do something about this. if I let this close it'll get disposed.
+        }
+
+        public void ListenerCallback(IAsyncResult result)
+        {
+            HttpListener listener = (HttpListener)result.AsyncState;
+            HttpListenerContext context = listener.EndGetContext(result);
+            HttpListenerRequest request = context.Request;
+            HttpListenerResponse response = context.Response;
+            Debug.WriteLine(request);
+            foreach (string s in request.QueryString.AllKeys)
+            {
+                Debug.WriteLine(s + "=" + request.QueryString[s]);
+            }
+
+            string body = string.Empty;
+
+            if (request.QueryString.AllKeys.Contains("error"))
+                body += $"Non-state orror occurred: {request.QueryString["error"]}<br/>";
+            else if (request.QueryString.AllKeys.Contains("code"))
+                body += "Authentication code received, look in the URL. <br/>";
+
+                // TODO convert to const
+                if (request.QueryString.AllKeys.Contains("state"))
+            {
+                string callback = VerifyAuthState(request.QueryString["state"]);
+                if (!string.IsNullOrEmpty(callback))
+                {
+                    body += $"State access worked. Callback: {callback}<br/>";
+                }
+                else
+                {
+                    body += "Error: the OAuth state verification did not work.<br/>";
+                }
+            }
+
+                string responseString = $@"<html>
+                    <body>
+                    {body}
+                    </body>
+                    </html>";
+            byte[] buffer = System.Text.Encoding.UTF8.GetBytes(responseString);
+            response.ContentLength64 = buffer.Length;
+            System.IO.Stream output = response.OutputStream;
+            output.Write(buffer, 0, buffer.Length);
+            output.Close();
         }
 
         private string CreateCodeChallenge()
@@ -123,8 +192,9 @@ namespace plugin
             catch (Exception e)
             {
                 Debug.WriteLine($"[OAuthService] Error: {e.Message}");
+                throw;
             }
-            return string.Empty;
+            throw new Exception();
         }
     }
 }
