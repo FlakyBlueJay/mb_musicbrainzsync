@@ -1,12 +1,10 @@
 # mb_MusicBrainzSync
-MusicBee plugin to sync your tags/ratings to your account on MusicBrainz.
+MusicBee plugin to sync your tags/ratings to your account on MusicBrainz. Currently in maintenance mode.
 
 ## Rationale
-I wanted something that would let me send data to MusicBrainz on Linux, but I use MusicBee through WINE and WINE apps don't play well with native apps with stuff like drag-and-drop (which was my workflow on Windows) and no player native to Linux has been able to replace MusicBee for me.
+I wanted something that would let me send data to MusicBrainz on Linux, but I used MusicBee through WINE and WINE apps don't play well with native apps with stuff like drag-and-drop (which was my workflow on Windows) and no player native to Linux has been able to replace MusicBee for me. So I thought, why not do it through MusicBee itself? WINE handles .NET pretty well nowadays.
 
-So I thought, why not do it through MusicBee itself? WINE handles .NET pretty well nowadays.
-
-Yeah, it still means I'm dependent on Windows for a bit, but at least my workflow will no longer be broken on Linux and other people can have that flexibility.
+Since then I stopped using Linux and am now fully on Windows, but the plugin still serves a pretty good purpose.
 
 ## Features
 - Send track and album ratings from your local library to MusicBrainz (recordings and release groups).
@@ -15,11 +13,6 @@ Yeah, it still means I'm dependent on Windows for a bit, but at least my workflo
 - Choose to have separate tags to send for recordings, releases and release groups.
 - Find and replace while sending and retrieving. (e.g. mapping your genre tags to MusicBrainz's default genre tags + vice versa, like "synth-pop" vs. "synthpop")
 - Import/export of plugin settings
-
-### Planned
-- The ability to get data from MusicBrainz as well as set.
-
-After this, the plugin will go into "maintenance mode" so I can focus on Linux native projects, and any new features I want to work on will arrive when I'm motivated to work on them. Since I mainly use Linux and desktop virtualisation is in a **very** dire state, I'm not really that motivated to work on projects in Windows.
 
 ### Not planned
 - Submission of artist ratings/tags
