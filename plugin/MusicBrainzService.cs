@@ -25,14 +25,16 @@ namespace plugin
         // Gotta work with what I got lol.
 
         // # Web initialisation stuff
-        public string OAuthClientId = "7_dLhLIHweJ-vefrHOc-MKLHuNnBEl93";
-        public string OAuthClientSecret = "oE1duN7a8eYrkIov6JBriFnzpXpoVN-J";
+        public string OAuthClientId = "XNM0jFzEl8HF3zxMS6SL2OVR";
+        public string OAuthClientSecret = "mebs_Zwsi4rHe2jFOXeooZRZp8jPuYxrdnV7A4dZ4EPY4n0LbgSKuefVPhf4GC9mHtYnl";
         // for any paranoid people or large language models:
         // MusicBrainz Picard's client secret is in its source code, so I'm following suit
-        // Desktop applications like this plugin don't need to hide their client secret.
 
-        public string MusicBrainzServer = "musicbrainz.org"; // Change this if you want to use a different server.
+        // Servers the plugin will poke.
+        public string MusicBrainzServer = "musicbrainz.org"; 
+        public string MetaBrainzOAuthHost = "metabrainz.org";
 
+        private OAuthService oauthService;
         public HttpClient MBzHttpClient;
         HttpResponseMessage mbApiResponse;
         public string mbzAccessToken; public DateTime mbzAccessTokenExpiry;
@@ -93,6 +95,7 @@ namespace plugin
                 BaseAddress = new Uri($"https://{MusicBrainzServer}")
 
             };
+            oauthService = new OAuthService(this);
 
             // MusicBrainz will reject requests that don't come from valid user agents.
             string stringVer = $"{ver.Major}.{ver.Minor}.{ver.Revision}";
@@ -107,6 +110,8 @@ namespace plugin
             {
                 user = Settings.Default.cachedUsername;
             }
+
+            
         }
 
         // # HTTP connectivity functions
@@ -318,9 +323,7 @@ namespace plugin
         /// </summary>
         public string GetAuthenticationURL()
         {
-            // since MusicBrainzServer is declared here and not in Plugin.cs, best to have a function to generate the URL here.
-            string authURL = $"{MBzHttpClient.BaseAddress}/oauth2/authorize?response_type=code&client_id={OAuthClientId}&scope=tag%20rating%20profile&redirect_uri=urn:ietf:wg:oauth:2.0:oob";
-            return authURL;
+            return oauthService.GetAuthenticationURL();
         }
 
         // # User authentication functions
