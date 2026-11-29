@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using plugin.Properties;
 
 namespace plugin
 {
@@ -52,7 +53,7 @@ namespace plugin
                 { "response_type", "code" },
                 { "client_id", OAuthClientId },
                 { "scope", string.Join(" ", MetaBrainzOAuthScopes) },
-                { "redirect_uri", "http://127.0.0.1:8080/mbsync/auth" },
+                { "redirect_uri", "http://127.0.0.1:8080/mbsync/auth/" },
                 { "code_challenge_method", "S256" },
                 { "code_challenge", CreateCodeChallenge() },
                 { "access_type", "offline" },
@@ -90,16 +91,17 @@ namespace plugin
 
         public async Task InitiateOAuthAsync()
         {
+            var redirectUrl = "http://127.0.0.1:8080/mbsync/auth/";
             var cancelSource = new CancellationTokenSource();
-            cancelSource.CancelAfter(5000);
+            cancelSource.CancelAfter(60000);
             HttpListener listener = new HttpListener();
-            listener.Prefixes.Add("http://127.0.0.1:8080/");
+            listener.Prefixes.Add(redirectUrl);
             listener.Start();
             Debug.WriteLine("[OAuthService] Started listener request (async)");
             try
             {
                 HttpListenerContext context = await WaitForCallbackAsync(listener, cancelSource.Token);
-                ProcessOAuthListenAsync(context);
+                ProcessOAuthListenAsync(context, redirectUrl);
                 
             }
             catch (OperationCanceledException)
@@ -112,7 +114,7 @@ namespace plugin
             }
         }
 
-        private void ProcessOAuthListenAsync(HttpListenerContext context)
+        private void ProcessOAuthListenAsync(HttpListenerContext context, string redirectUrl)
         {
             HttpListenerRequest request = context.Request;
             HttpListenerResponse response = context.Response;
@@ -127,7 +129,6 @@ namespace plugin
                     {
                         Debug.WriteLine(s + "=" + request.QueryString[s]);
                     }
-
 
                     // TODO convert to const: state, code, error
                     string OAuthCode = string.Empty;
@@ -153,7 +154,7 @@ namespace plugin
                     if (!string.IsNullOrEmpty(OAuthCode))
                     {
                         bodyLog.Add("Authentication code received, look in the URL.");
-                        // do the auth stuff here!
+                        AuthenticateNewUser(OAuthCode, redirectUrl);
                     }
                     else
                     {
@@ -161,6 +162,10 @@ namespace plugin
                             throw new Exception(WebUtility.HtmlEncode(request.QueryString["error"]));
                         throw new Exception("Error: No authentication code received.");
                     }
+                }
+                else
+                {
+                    throw new Exception("Attempting to access an invalid endpoint.");
                 }
             }
             // TODO catch OAuth exceptions separately.
@@ -287,6 +292,20 @@ namespace plugin
                 throw;
             }
             throw new Exception();
+        }
+
+        private void AuthenticateNewUser(string OAuthCode, string redirectUrl)
+        {
+            string parameters = string.Empty;
+            parameters = "grant_type=authorization_code&" +
+                $"code={OAuthCode}&" +
+                $"client_id={OAuthClientId}&" +
+                $"client_secret={OAuthClientSecret}&" +
+                $"redirect_uri={redirectUrl}"; // Can't use a redirect URI due to MusicBee plugin restrictions, but it's required by the API.
+        }
+
+        private void AuthenticateExistingUser()
+        {
         }
     }
 }
