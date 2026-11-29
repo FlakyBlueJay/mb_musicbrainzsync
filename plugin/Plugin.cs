@@ -359,11 +359,9 @@ namespace MusicBeePlugin
         // # Plugin config panel events
         private void mbzAuthLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
-            
             string mbzAuthUrl = mbz.GetAuthenticationURL();
             OpenURL(mbzAuthUrl);
             mbz.StartOAuth();
-
         }
 
         private async void mbzVerifyLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)

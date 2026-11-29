@@ -6,6 +6,8 @@ using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace plugin
 {
@@ -34,20 +36,13 @@ namespace plugin
             "musicbrainz:rating"
         };
 
-        HttpListener listener = new HttpListener();
-        
         private Dictionary<string, string> _states = new Dictionary<string, string>();
 
         public OAuthService(MusicBrainzService musicBrainzService)
         {
             this.musicBrainzService = musicBrainzService;
             // TODO allow port rotation
-            listener.Prefixes.Add("http://127.0.0.1:8080/");
-        }
-
-        public void StartOAuthProcess()
-        {
-            StartListener();
+            
         }
 
         public string GetAuthenticationURL()
@@ -76,27 +71,52 @@ namespace plugin
             return authURL;
         }
 
-        private void StartListener()
+        private async Task<HttpListenerContext> WaitForCallbackAsync(HttpListener listener, CancellationToken ct)
         {
-            listener.Start();
-            IAsyncResult result = listener.BeginGetContext(
-                new AsyncCallback(ListenerCallback), listener);
-            Debug.WriteLine("Started listener request");
-            bool processComplete = result.AsyncWaitHandle.WaitOne(300000);
-            if (!processComplete)
+
+            using (ct.Register(() => listener.Close()))
             {
-                Debug.WriteLine("[OAuthService] StartListener: User timed out. Figure out how to signal this.");
+                try
+                {
+                    return await listener.GetContextAsync();
+                }
+                catch (Exception) when (ct.IsCancellationRequested)
+                {
+                   throw new OperationCanceledException(ct);         
+                }
+
             }
         }
 
-        public void ListenerCallback(IAsyncResult result)
+        public async Task InitiateOAuthAsync()
         {
-            HttpListener listener = (HttpListener)result.AsyncState;
-            HttpListenerContext context = listener.EndGetContext(result);
+            var cancelSource = new CancellationTokenSource();
+            cancelSource.CancelAfter(5000);
+            HttpListener listener = new HttpListener();
+            listener.Prefixes.Add("http://127.0.0.1:8080/");
+            listener.Start();
+            Debug.WriteLine("[OAuthService] Started listener request (async)");
+            try
+            {
+                HttpListenerContext context = await WaitForCallbackAsync(listener, cancelSource.Token);
+                ProcessOAuthAsync(context);
+                
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.WriteLine("[OAuthService] Operation was cancelled.");
+            }
+            finally
+            {
+                listener.Close();
+            }
+        }
+
+        private void ProcessOAuthAsync(HttpListenerContext context)
+        {
             HttpListenerRequest request = context.Request;
             HttpListenerResponse response = context.Response;
             response.KeepAlive = false;
-            Debug.WriteLine(request);
             if (request.Url.OriginalString.Contains("mbsync/auth"))
             {
                 foreach (string s in request.QueryString.AllKeys)
@@ -112,18 +132,31 @@ namespace plugin
                     body += "Authentication code received, look in the URL. <br/>";
 
                 // TODO convert to const
-                if (request.QueryString.AllKeys.Contains("state"))
+
+                try
                 {
-                    string callback = VerifyAuthState(request.QueryString["state"]);
-                    if (!string.IsNullOrEmpty(callback))
+                    if (request.QueryString.AllKeys.Contains("state"))
                     {
-                        body += $"State access worked. Callback: {callback}<br/>";
-                    }
-                    else
-                    {
-                        body += "Error: the OAuth state verification did not work.<br/>";
+                        string callback = VerifyAuthState(request.QueryString["state"]);
+                        if (!string.IsNullOrEmpty(callback))
+                        {
+                            body += $"State access worked. Callback: {callback}<br/>";
+                        }
+                        else
+                        {
+                            body += "Error: the OAuth state verification did not work.<br/>";
+                        }
                     }
                 }
+                catch (Exception e)
+                {
+                    // todo: make this into a string that can be formatted?
+                    body += $"Error: the OAuth state verification did not work due to an exception.<br/>" +
+                        $"Message: {e.Message}" +
+                        $"Stack trace:</br>" +
+                        $"{e.StackTrace}";
+                }
+                
 
                 string responseString = $@"<html>
                     <body>
@@ -135,8 +168,18 @@ namespace plugin
                 System.IO.Stream output = response.OutputStream;
                 output.Write(buffer, 0, buffer.Length);
                 output.Close();
-                listener.Stop();
             }
+        }
+
+        public void ListenerCallback(IAsyncResult result)
+        {
+            HttpListener listener = (HttpListener)result.AsyncState;
+            HttpListenerContext context = listener.EndGetContext(result);
+            HttpListenerRequest request = context.Request;
+            HttpListenerResponse response = context.Response;
+            response.KeepAlive = false;
+            Debug.WriteLine(request);
+            
         }
 
         private string CreateCodeChallenge()
@@ -181,7 +224,6 @@ namespace plugin
             return token;
         }
 
-        // TODO when HttpListener is working, use this to remove states that have since expired.
         private string VerifyAuthState(string state)
         {
             try

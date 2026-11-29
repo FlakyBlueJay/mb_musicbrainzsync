@@ -326,9 +326,9 @@ namespace plugin
             return oauthService.GetAuthenticationURL();
         }
 
-        public void StartOAuth()
+        public async void StartOAuth()
         {
-            oauthService.StartOAuthProcess();
+            await oauthService.InitiateOAuthAsync();
         }
 
         // # User authentication functions
