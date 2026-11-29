@@ -33,7 +33,6 @@ namespace plugin
 
         // Servers the plugin will poke.
         public string MusicBrainzServer = "musicbrainz.org"; 
-        public string MetaBrainzOAuthHost = "metabrainz.org";
 
         private OAuthService oauthService;
         public HttpClient MBzHttpClient;
@@ -50,6 +49,8 @@ namespace plugin
         }
 
         public event EventHandler OAuthLoginCancelled;
+
+        public event EventHandler<string> LoginSuccessful;
 
         // ## JSON objects needed for Newtonsoft.Json deserialization
 
@@ -112,8 +113,6 @@ namespace plugin
             {
                 user = Settings.Default.cachedUsername;
             }
-
-            
         }
 
         // # HTTP connectivity functions
@@ -247,7 +246,8 @@ namespace plugin
         /// <summary>
         /// Generic function for handling POST functions to the MusicBrainz server.
         /// </summary>
-        private async Task<string> PostToMusicBrainz(string endpoint, string data, string data_type = "application/json", bool silent = false)
+        // TODO - sort this method out, as we're getting invalid request errors.
+        private async Task<string> PostToMusicBrainz(string endpoint, string data, string data_type = "application/json", bool silent = false, bool useMetaBrainz = false)
         {
             string refreshToken = Settings.Default.refreshToken;
             if (string.IsNullOrEmpty(refreshToken) && (endpoint != "/oauth2/token")) // do not trigger on authentication requests
@@ -281,7 +281,8 @@ namespace plugin
                 {
                     StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
                     mbApiResponse = await MBzHttpClient.PostAsync(endpoint, postContent);
-
+                    Debug.WriteLine($"Status code: {mbApiResponse.StatusCode}");
+                    // Debug.WriteLine($"Content: {await mbApiResponse.Content.ReadAsStringAsync() }");
                     if (mbApiResponse.IsSuccessStatusCode)
                     {
                         string result = await mbApiResponse.Content.ReadAsStringAsync();
@@ -321,6 +322,50 @@ namespace plugin
         }
 
         /// <summary>
+        /// Generic function for handling POST functions to the MusicBrainz server.
+        /// </summary>
+        private async Task<string> LoginToMetaBrainz(string data, string data_type = "application/json")
+        {
+                try
+                {
+                    StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
+                    byte[] OAuthBase64 = System.Text.Encoding.UTF8.GetBytes($"{OAuthClientId}:{OAuthClientSecret}");
+                    HttpRequestMessage msg = new HttpRequestMessage
+                    {
+                        Content = postContent,
+                        RequestUri = new Uri("https://metabrainz.org/oauth2/token")
+                    };
+                    msg.Headers.Authorization = new AuthenticationHeaderValue("Basic", System.Convert.ToBase64String(OAuthBase64));
+                    msg.Method = HttpMethod.Post;
+                    mbApiResponse = await MBzHttpClient.SendAsync(msg);
+                    if (mbApiResponse.IsSuccessStatusCode)
+                    {
+                        string result = await mbApiResponse.Content.ReadAsStringAsync();
+                        Debug.WriteLine("[MusicBrainzAPI.PostToMusicBrainz] JSON Response: " + result);
+                        // todo: does this output to XML as well? POST requires XML for certain.
+                        return result;
+                    }
+                    else if (mbApiResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                    {
+                            MessageBox.Show(
+                                "An error has occurred attempting to authenticate with MusicBrainz.",
+                                "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return null;
+                    }
+                    else
+                    {
+                        DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
+                        return null;
+                    }
+                }
+                catch (HttpRequestException e) // catch all other HTTP exceptions here.
+                {
+                    MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return null;
+                }
+            }
+
+        /// <summary>
         /// Function to return an authentication URL.
         /// </summary>
         public string GetAuthenticationURL()
@@ -338,11 +383,18 @@ namespace plugin
             OAuthLoginCancelled.Invoke(this, EventArgs.Empty);
         }
 
+        public void OnLoginSuccessful(string username)
+        {
+            // TODO add user.
+            LoginSuccessful.Invoke(this, username);
+        }
+
         // # User authentication functions
+       
         /// <summary>
         /// Authenticates the user, only refreshing the refresh token if the user has authenticated before.
         /// </summary>
-        public async Task<bool> AuthenticateUser(string userApiKey = null)
+        public async Task<bool> AuthenticateUser(string userApiKey = null, string redirectUri = "", string codeVerifier = "")
         {
             string parameters;
 
@@ -356,20 +408,24 @@ namespace plugin
             }
             else
             {
+                Debug.WriteLine("[MusicBrainzService] Authenticating new user");
                 parameters = "grant_type=authorization_code&" +
                    $"code={userApiKey}&" +
-                   $"client_id={OAuthClientId}&" +
-                   $"client_secret={OAuthClientSecret}&" +
-                   $"redirect_uri=http://localhost"; // Can't use a redirect URI due to MusicBee plugin restrictions, but it's required by the API.
+                   $"redirect_uri={redirectUri}&" +
+                   $"code_verifier={codeVerifier}"; // Can't use a redirect URI due to MusicBee plugin restrictions, but it's required by the API.
+                Debug.WriteLine("[MusicBrainzService] Data ======");
+                Debug.WriteLine($"[MusicBrainzService] Code: {userApiKey} - Redirect URL: {redirectUri} - Code verifier: {codeVerifier}");
             }
 
-            string userauth = await PostToMusicBrainz("/oauth2/token", parameters, "application/x-www-form-urlencoded");
+            string userauth = await LoginToMetaBrainz(parameters, "application/x-www-form-urlencoded");
             if (string.IsNullOrEmpty(userauth))
             {
+                Debug.WriteLine("[MusicBrainzService] No authenticated user.");
                 return false;
             }
             else
             {
+                Debug.WriteLine("[MusicBrainzService] Authenticated user found.");
                 MusicBrainzOAuthData mbOAuthData = JsonConvert.DeserializeObject<MusicBrainzOAuthData>(userauth);
                 // add refresh token only if refresh. (i.e. new login)
                 if (!string.IsNullOrEmpty(userApiKey))
@@ -383,6 +439,7 @@ namespace plugin
                 MBzHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", mbzAccessToken);
                 user = await GetUserName(); Settings.Default.cachedUsername = user;
                 Settings.Default.Save();
+                LoginSuccessful.Invoke(this, user);
                 return true;
             }
 

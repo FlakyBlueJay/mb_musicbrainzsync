@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using plugin.Properties;
 
 namespace plugin
 {
@@ -26,14 +25,15 @@ namespace plugin
          * Given that can cost money if even a free Cloudflare worker gets hammered, this will be done like *this* for now.
         */
 
-        private string MetaBrainzOAuthHost = "https://metabrainz.org";
+        public string MetaBrainzOAuthHost = "metabrainz.org";
+        private string LoopbackUri = "http://127.0.0.1:8080/mbsync/auth/";
 
         private byte[] _codeVerifier = new byte[32];
 
         public List<string> MetaBrainzOAuthScopes = new List<string>
         {
             "profile",
-            "musicbrainz:tag", 
+            "musicbrainz:tag",
             "musicbrainz:rating"
         };
 
@@ -43,7 +43,6 @@ namespace plugin
         {
             this.musicBrainzService = musicBrainzService;
             // TODO allow port rotation
-            
         }
 
         public string GetAuthenticationURL()
@@ -53,17 +52,18 @@ namespace plugin
                 { "response_type", "code" },
                 { "client_id", OAuthClientId },
                 { "scope", string.Join(" ", MetaBrainzOAuthScopes) },
-                { "redirect_uri", "http://127.0.0.1:8080/mbsync/auth/" },
+                { "redirect_uri", LoopbackUri },
                 { "code_challenge_method", "S256" },
                 { "code_challenge", CreateCodeChallenge() },
                 { "access_type", "offline" },
-                { "state", CreateAuthState("http://localhost:8080") },
+                { "state", CreateAuthState(LoopbackUri) },
             };
 
             string authURL =
-                $"{MetaBrainzOAuthHost}/oauth2/authorize?";
+                $"https://{MetaBrainzOAuthHost}/oauth2/authorize?";
             byte paramCounter = 0;
-            foreach (KeyValuePair<string, string> pair in queryParams) {
+            foreach (KeyValuePair<string, string> pair in queryParams)
+            {
                 authURL +=
                     ((paramCounter == 0) ? string.Empty : "&")
                     + pair.Key + "=" + pair.Value;
@@ -83,7 +83,7 @@ namespace plugin
                 }
                 catch (Exception) when (ct.IsCancellationRequested)
                 {
-                   throw new OperationCanceledException(ct);         
+                    throw new OperationCanceledException(ct);
                 }
 
             }
@@ -91,15 +91,14 @@ namespace plugin
 
         public async Task InitiateOAuthAsync(CancellationToken ct)
         {
-            var redirectUrl = "http://127.0.0.1:8080/mbsync/auth/";
             HttpListener listener = new HttpListener();
-            listener.Prefixes.Add(redirectUrl);
+            listener.Prefixes.Add(LoopbackUri);
             listener.Start();
             Debug.WriteLine("[OAuthService] Started listener request (async)");
             try
             {
                 HttpListenerContext context = await WaitForCallbackAsync(listener, ct);
-                ProcessOAuthListenAsync(context, redirectUrl); 
+                await ProcessOAuthListenAsync(context, LoopbackUri);
             }
             catch (OperationCanceledException)
             {
@@ -112,7 +111,7 @@ namespace plugin
             }
         }
 
-        private void ProcessOAuthListenAsync(HttpListenerContext context, string redirectUrl)
+        private async Task ProcessOAuthListenAsync(HttpListenerContext context, string redirectUrl)
         {
             HttpListenerRequest request = context.Request;
             HttpListenerResponse response = context.Response;
@@ -120,7 +119,7 @@ namespace plugin
             List<string> bodyLog = new List<string>();
             try
             {
-               
+
                 if (request.Url.OriginalString.Contains("mbsync/auth"))
                 {
                     foreach (string s in request.QueryString.AllKeys)
@@ -130,29 +129,32 @@ namespace plugin
 
                     // TODO convert to const: state, code, error
                     string OAuthCode = string.Empty;
-                        if (request.QueryString.AllKeys.Contains("state"))
+                    if (request.QueryString.AllKeys.Contains("state"))
+                    {
+                        string callback = VerifyAuthState(request.QueryString["state"]);
+                        if (!string.IsNullOrEmpty(callback))
                         {
-                            string callback = VerifyAuthState(request.QueryString["state"]);
-                            if (!string.IsNullOrEmpty(callback))
-                            {
-                                bodyLog.Add($"State access worked. Callback: {callback}");
+#if DEBUG
+                            bodyLog.Add($"State access worked. Callback: {callback}");
+#endif
 
-                                if (request.QueryString.AllKeys.Contains("code"))
-                                {
-                                    OAuthCode = request.QueryString["code"];
-                                }
-
-                            }
-                            else
+                            if (request.QueryString.AllKeys.Contains("code"))
                             {
-                                throw new Exception("Callback was missing from the current state or state did not exist in the first place.");
+                                OAuthCode = request.QueryString["code"];
                             }
+
                         }
+                        else
+                        {
+                            throw new Exception("Callback was missing from the current state or state did not exist in the first place.");
+                        }
+                    }
 
                     if (!string.IsNullOrEmpty(OAuthCode))
                     {
-                        bodyLog.Add("Authentication code received, look in the URL.");
-                        AuthenticateNewUser(OAuthCode, redirectUrl);
+                        
+                        await musicBrainzService.AuthenticateUser(OAuthCode, LoopbackUri, System.Text.Encoding.ASCII.GetString(_codeVerifier));
+                        bodyLog.Add("Successfully logged into MetaBrainz. You can go back to MusicBee.");
                     }
                     else
                     {
@@ -255,7 +257,7 @@ namespace plugin
             {
                 bytes = hash.ComputeHash(input);
             }
-            
+
             string hashBase64 = Convert.ToBase64String(bytes);
             hashBase64 = hashBase64.Replace('+', '-').Replace('/', '_').TrimEnd('=');
             return Encoding.UTF8.GetBytes(hashBase64);
@@ -291,20 +293,6 @@ namespace plugin
                 throw;
             }
             throw new Exception();
-        }
-
-        private void AuthenticateNewUser(string OAuthCode, string redirectUrl)
-        {
-            string parameters = string.Empty;
-            parameters = "grant_type=authorization_code&" +
-                $"code={OAuthCode}&" +
-                $"client_id={OAuthClientId}&" +
-                $"client_secret={OAuthClientSecret}&" +
-                $"redirect_uri={redirectUrl}"; // Can't use a redirect URI due to MusicBee plugin restrictions, but it's required by the API.
-        }
-
-        private void AuthenticateExistingUser()
-        {
         }
     }
 }

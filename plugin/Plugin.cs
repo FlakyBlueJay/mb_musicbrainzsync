@@ -181,6 +181,7 @@ namespace MusicBeePlugin
             
             AddMenuItems();
             mbz.OAuthLoginCancelled += mbz_OnOAuthCancelled;
+            mbz.LoginSuccessful += mbz_OnLoginSuccessful;
 
             return about;
         }
@@ -259,7 +260,7 @@ namespace MusicBeePlugin
                 revokeAccessLabel.LinkClicked += new LinkLabelLinkClickedEventHandler(revokeAccessLabel_Clicked);
 
                 // Hide the authentication panel if the user is already authenticated to MusicBrainz, or vice versa if not logged in.
-                ToggleAuthPanelsVisibility();
+                //ToggleAuthPanelsVisibility();
 
             }
 
@@ -323,17 +324,10 @@ namespace MusicBeePlugin
             return tableLayoutPanel;
         }
 
-        private void ToggleAuthPanelsVisibility()
+        private void mbz_OnLoginSuccessful(object sender, string username)
         {
-            if (string.IsNullOrEmpty(Settings.Default.refreshToken))
-            {
-                authConfigPanel.Show(); postAuthConfigPanel.Hide();
-            }
-            else
-            {
-                userAuthenticatedLabel.Text = $"Logged in as {mbz.user}";
-                authConfigPanel.Hide(); postAuthConfigPanel.Show();
-            }
+            userAuthenticatedLabel.Text = $"Logged in as {username.ToString()}";
+            authConfigPanel.Hide(); postAuthConfigPanel.Show();
         }
 
         // # Plugin config panel events
@@ -360,20 +354,6 @@ namespace MusicBeePlugin
         {
             // tell MusicBrainzService the user cancelled the process, with the cancel token.
             currentCancelSource.Cancel();
-            // event will be fired where we can reset.
-        }
-
-        private async void mbzVerifyLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
-        {
-            if (!string.IsNullOrEmpty(mbzUserInputBox.Text))
-            {
-                bool userAuthenticated = await mbz.AuthenticateUser(mbzUserInputBox.Text);
-                if (userAuthenticated)
-                {
-                    userAuthenticatedLabel.Text = $"Logged in as {mbz.user}";
-                    ToggleAuthPanelsVisibility();
-                }
-            }
         }
 
         private void tagBindingConfigLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
@@ -386,9 +366,8 @@ namespace MusicBeePlugin
         private async void revokeAccessLabel_Clicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
             await mbz.RevokeAccess();
-            mbzUserInputBox.Clear();
-            userAuthenticatedLabel.Text = "Logged in as %USERNAME%";
-            ToggleAuthPanelsVisibility();
+            // userAuthenticatedLabel.Text = "Logged in as %USERNAME%";
+            // ToggleAuthPanelsVisibility();
         }
 
         /// <summary>
