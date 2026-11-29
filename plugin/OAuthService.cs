@@ -20,7 +20,7 @@ namespace plugin
          * MusicBrainz Picard's client secret is in its source code, so I'm following suit.
          * 
          * This is despite them contradicting themselves, saying *not* to in MetaBrainz's documentation and saying developers should use a backend server.
-         * Given that can cost money if even a free Cloudflare worker gets hammered, this will be done like *this* at this time.
+         * Given that can cost money if even a free Cloudflare worker gets hammered, this will be done like *this* for now.
         */
 
         private string MetaBrainzOAuthHost = "https://metabrainz.org";
@@ -57,7 +57,7 @@ namespace plugin
                 { "response_type", "code" },
                 { "client_id", OAuthClientId },
                 { "scope", string.Join(" ", MetaBrainzOAuthScopes) },
-                { "redirect_uri", "http://127.0.0.1:8080/mbsync-auth" }, // fake URL for now until we get the server running.
+                { "redirect_uri", "http://127.0.0.1:8080/mbsync/auth" },
                 { "code_challenge_method", "S256" },
                 { "code_challenge", CreateCodeChallenge() },
                 { "access_type", "offline" },
@@ -87,8 +87,6 @@ namespace plugin
             {
                 Debug.WriteLine("[OAuthService] StartListener: User timed out. Figure out how to signal this.");
             }
-            //listener.Close();
-            // TODO do something about this. if I let this close it'll get disposed.
         }
 
         public void ListenerCallback(IAsyncResult result)
@@ -97,43 +95,48 @@ namespace plugin
             HttpListenerContext context = listener.EndGetContext(result);
             HttpListenerRequest request = context.Request;
             HttpListenerResponse response = context.Response;
+            response.KeepAlive = false;
             Debug.WriteLine(request);
-            foreach (string s in request.QueryString.AllKeys)
+            if (request.Url.OriginalString.Contains("mbsync/auth"))
             {
-                Debug.WriteLine(s + "=" + request.QueryString[s]);
-            }
+                foreach (string s in request.QueryString.AllKeys)
+                {
+                    Debug.WriteLine(s + "=" + request.QueryString[s]);
+                }
 
-            string body = string.Empty;
+                string body = string.Empty;
 
-            if (request.QueryString.AllKeys.Contains("error"))
-                body += $"Non-state orror occurred: {request.QueryString["error"]}<br/>";
-            else if (request.QueryString.AllKeys.Contains("code"))
-                body += "Authentication code received, look in the URL. <br/>";
+                if (request.QueryString.AllKeys.Contains("error"))
+                    body += $"Non-state error occurred: {request.QueryString["error"]}<br/>";
+                else if (request.QueryString.AllKeys.Contains("code"))
+                    body += "Authentication code received, look in the URL. <br/>";
 
                 // TODO convert to const
                 if (request.QueryString.AllKeys.Contains("state"))
-            {
-                string callback = VerifyAuthState(request.QueryString["state"]);
-                if (!string.IsNullOrEmpty(callback))
                 {
-                    body += $"State access worked. Callback: {callback}<br/>";
+                    string callback = VerifyAuthState(request.QueryString["state"]);
+                    if (!string.IsNullOrEmpty(callback))
+                    {
+                        body += $"State access worked. Callback: {callback}<br/>";
+                    }
+                    else
+                    {
+                        body += "Error: the OAuth state verification did not work.<br/>";
+                    }
                 }
-                else
-                {
-                    body += "Error: the OAuth state verification did not work.<br/>";
-                }
-            }
 
                 string responseString = $@"<html>
                     <body>
                     {body}
                     </body>
                     </html>";
-            byte[] buffer = System.Text.Encoding.UTF8.GetBytes(responseString);
-            response.ContentLength64 = buffer.Length;
-            System.IO.Stream output = response.OutputStream;
-            output.Write(buffer, 0, buffer.Length);
-            output.Close();
+                byte[] buffer = System.Text.Encoding.UTF8.GetBytes(responseString);
+                response.ContentLength64 = buffer.Length;
+                System.IO.Stream output = response.OutputStream;
+                output.Write(buffer, 0, buffer.Length);
+                output.Close();
+                listener.Stop();
+            }
         }
 
         private string CreateCodeChallenge()
