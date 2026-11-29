@@ -117,52 +117,110 @@ namespace plugin
             HttpListenerRequest request = context.Request;
             HttpListenerResponse response = context.Response;
             response.KeepAlive = false;
-            if (request.Url.OriginalString.Contains("mbsync/auth"))
+            List<string> bodyLog = new List<string>();
+            try
             {
-                foreach (string s in request.QueryString.AllKeys)
+               
+                if (request.Url.OriginalString.Contains("mbsync/auth"))
                 {
-                    Debug.WriteLine(s + "=" + request.QueryString[s]);
-                }
-
-                string body = string.Empty;
-
-                if (request.QueryString.AllKeys.Contains("error"))
-                    body += $"Non-state error occurred: {request.QueryString["error"]}<br/>";
-                else if (request.QueryString.AllKeys.Contains("code"))
-                    body += "Authentication code received, look in the URL. <br/>";
-
-                // TODO convert to const
-
-                try
-                {
-                    if (request.QueryString.AllKeys.Contains("state"))
+                    foreach (string s in request.QueryString.AllKeys)
                     {
-                        string callback = VerifyAuthState(request.QueryString["state"]);
-                        if (!string.IsNullOrEmpty(callback))
+                        Debug.WriteLine(s + "=" + request.QueryString[s]);
+                    }
+
+
+                    // TODO convert to const: state, code, error
+                    string OAuthCode = string.Empty;
+                        if (request.QueryString.AllKeys.Contains("state"))
                         {
-                            body += $"State access worked. Callback: {callback}<br/>";
+                            string callback = VerifyAuthState(request.QueryString["state"]);
+                            if (!string.IsNullOrEmpty(callback))
+                            {
+                                bodyLog.Add($"State access worked. Callback: {callback}");
+
+                                if (request.QueryString.AllKeys.Contains("code"))
+                                {
+                                    OAuthCode = request.QueryString["code"];
+                                }
+
+                            }
+                            else
+                            {
+                                throw new Exception("Callback was missing from the current state or state did not exist in the first place.");
+                            }
                         }
-                        else
-                        {
-                            body += "Error: the OAuth state verification did not work.<br/>";
-                        }
+
+                    if (!string.IsNullOrEmpty(OAuthCode))
+                    {
+                        bodyLog.Add("Authentication code received, look in the URL.");
+                        // do the auth stuff here!
+                    }
+                    else
+                    {
+                        if (request.QueryString.AllKeys.Contains("error"))
+                            throw new Exception(WebUtility.HtmlEncode(request.QueryString["error"]));
+                        throw new Exception("Error: No authentication code received.");
                     }
                 }
-                catch (Exception e)
-                {
-                    // todo: make this into a string that can be formatted?
-                    body += $"Error: the OAuth state verification did not work due to an exception.<br/>" +
-                        $"Message: {e.Message}" +
-                        $"Stack trace:</br>" +
-                        $"{e.StackTrace}";
-                }
-                
+            }
+            // TODO catch OAuth exceptions separately.
+            catch (Exception e)
+            {
+                bodyLog.Clear();
+                string errorLog = @"
+                    <div class=@error-message@>
+                       <b id=@error-title@>Error: OAuth did not work due to a caught exception. Try authenticating again.</b>
+                        <p>Message: <span class=@code@>{0}</span></p>
+                    </div>
+                ";
+                errorLog = string.Format(errorLog, WebUtility.HtmlEncode(e.Message)).Replace('@', '"');
+                bodyLog.Add(errorLog);
+#if DEBUG
+                string stackLog = @"
+                    <div class=@error-message@>
+                       <b>Stack trace:</b>
+                        <p class=@code@>{0}</p>
+                    </div>
+                ";
+                stackLog = string.Format(stackLog, WebUtility.HtmlEncode(e.StackTrace)).Replace('@', '"');
+                bodyLog.Add(stackLog);
 
-                string responseString = $@"<html>
+#endif
+                _states.Clear();
+            }
+            finally
+            {
+                string responseStyle = @"
+                    body {
+                        background-color: grey;
+                    }
+                    #main {
+                        border: 3px solid black;
+                        background-color: white;
+                        padding:1em;
+                    }
+                    #error-title {
+                        color:#AA0000;
+                    }
+                    .code {
+                    font-family: monospace;
+                    }
+                ";
+                string responseString = @"<html>
+                    <head>
+                    <style>
+                    {1}
+                    </style>
+                    <title>mb_MusicBrainzSync</title>
+                    </head>
                     <body>
-                    {body}
+                    <div id=@main@>
+                    {0}
+                    </div>
                     </body>
                     </html>";
+                responseString = string.Format(responseString, string.Join("<br/>", bodyLog), responseStyle);
+                responseString = responseString.Replace('@', '"');
                 byte[] buffer = System.Text.Encoding.UTF8.GetBytes(responseString);
                 response.ContentLength64 = buffer.Length;
                 System.IO.Stream output = response.OutputStream;
