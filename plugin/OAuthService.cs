@@ -89,24 +89,22 @@ namespace plugin
             }
         }
 
-        public async Task InitiateOAuthAsync()
+        public async Task InitiateOAuthAsync(CancellationToken ct)
         {
             var redirectUrl = "http://127.0.0.1:8080/mbsync/auth/";
-            var cancelSource = new CancellationTokenSource();
-            cancelSource.CancelAfter(60000);
             HttpListener listener = new HttpListener();
             listener.Prefixes.Add(redirectUrl);
             listener.Start();
             Debug.WriteLine("[OAuthService] Started listener request (async)");
             try
             {
-                HttpListenerContext context = await WaitForCallbackAsync(listener, cancelSource.Token);
-                ProcessOAuthListenAsync(context, redirectUrl);
-                
+                HttpListenerContext context = await WaitForCallbackAsync(listener, ct);
+                ProcessOAuthListenAsync(context, redirectUrl); 
             }
             catch (OperationCanceledException)
             {
                 Debug.WriteLine("[OAuthService] Operation was cancelled.");
+                musicBrainzService.OnOAuthLoginCancelled();
             }
             finally
             {
@@ -192,6 +190,7 @@ namespace plugin
 
 #endif
                 _states.Clear();
+                musicBrainzService.OnOAuthLoginCancelled();
             }
             finally
             {

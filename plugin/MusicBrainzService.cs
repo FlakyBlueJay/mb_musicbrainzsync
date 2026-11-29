@@ -13,6 +13,7 @@ namespace plugin
     using plugin.Properties;
     using System.Collections.Generic;
     using System.Diagnostics;
+    using System.Threading;
 
     /// <summary>
     /// A class for handling communication with the MusicBrainz API.
@@ -48,6 +49,7 @@ namespace plugin
             public EmptyDataException() { }
         }
 
+        public event EventHandler OAuthLoginCancelled;
 
         // ## JSON objects needed for Newtonsoft.Json deserialization
 
@@ -326,9 +328,14 @@ namespace plugin
             return oauthService.GetAuthenticationURL();
         }
 
-        public async void StartOAuth()
+        public async void StartOAuth(CancellationToken ct)
         {
-            await oauthService.InitiateOAuthAsync();
+            await oauthService.InitiateOAuthAsync(ct);
+        }
+
+        public void OnOAuthLoginCancelled()
+        {
+            OAuthLoginCancelled.Invoke(this, EventArgs.Empty);
         }
 
         // # User authentication functions
