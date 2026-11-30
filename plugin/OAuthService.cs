@@ -14,7 +14,7 @@ namespace plugin
     internal class OAuthService
     {
 
-        private readonly MusicBrainzService musicBrainzService;
+        private readonly MusicBrainzWebService musicBrainzService;
 
         private string OAuthClientId = "XNM0jFzEl8HF3zxMS6SL2OVR";
         private string OAuthClientSecret = "mebs_Zwsi4rHe2jFOXeooZRZp8jPuYxrdnV7A4dZ4EPY4n0LbgSKuefVPhf4GC9mHtYnl";
@@ -39,7 +39,7 @@ namespace plugin
 
         private Dictionary<string, string> _states = new Dictionary<string, string>();
 
-        public OAuthService(MusicBrainzService musicBrainzService)
+        public OAuthService(MusicBrainzWebService musicBrainzService)
         {
             this.musicBrainzService = musicBrainzService;
             // TODO allow port rotation

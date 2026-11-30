@@ -18,7 +18,7 @@ namespace plugin
     /// <summary>
     /// A class for handling communication with the MusicBrainz API.
     /// </summary>
-    public class MusicBrainzService
+    public class MusicBrainzWebService
     {
         Version ver = typeof(Plugin).Assembly.GetName().Version;
 
@@ -90,7 +90,7 @@ namespace plugin
         /// <summary>
         /// The MusicBrainz handler interface.
         /// </summary>
-        public MusicBrainzService()
+        public MusicBrainzWebService()
         {
             // initialise the HTTP client.
             MBzHttpClient = new HttpClient
@@ -324,11 +324,11 @@ namespace plugin
         /// <summary>
         /// Generic function for handling POST functions to the MusicBrainz server.
         /// </summary>
-        private async Task<string> LoginToMetaBrainz(string data, string data_type = "application/json")
+        private async Task<string> LoginToMetaBrainz(string data)
         {
                 try
                 {
-                    StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
+                    StringContent postContent = new StringContent(data, Encoding.UTF8, "application/x-www-form-urlencoded");
                     byte[] OAuthBase64 = System.Text.Encoding.UTF8.GetBytes($"{OAuthClientId}:{OAuthClientSecret}");
                     HttpRequestMessage msg = new HttpRequestMessage
                     {
@@ -394,12 +394,13 @@ namespace plugin
         /// <summary>
         /// Authenticates the user, only refreshing the refresh token if the user has authenticated before.
         /// </summary>
-        public async Task<bool> AuthenticateUser(string userApiKey = null, string redirectUri = "", string codeVerifier = "")
+        public async Task<bool> AuthenticateUser(string OAuthKey = null, string redirectUri = "", string codeVerifier = "")
         {
             string parameters;
 
             // if user is sending an access token, assume they haven't logged in yet, otherwise assume refresh token.
-            if (string.IsNullOrEmpty(userApiKey))
+            // should this be an overload instead?
+            if (string.IsNullOrEmpty(OAuthKey))
             {
                 parameters = "grant_type=refresh_token&" +
                 $"refresh_token={Settings.Default.refreshToken}&" +
@@ -410,14 +411,14 @@ namespace plugin
             {
                 Debug.WriteLine("[MusicBrainzService] Authenticating new user");
                 parameters = "grant_type=authorization_code&" +
-                   $"code={userApiKey}&" +
+                   $"code={OAuthKey}&" +
                    $"redirect_uri={redirectUri}&" +
                    $"code_verifier={codeVerifier}"; // Can't use a redirect URI due to MusicBee plugin restrictions, but it's required by the API.
                 Debug.WriteLine("[MusicBrainzService] Data ======");
-                Debug.WriteLine($"[MusicBrainzService] Code: {userApiKey} - Redirect URL: {redirectUri} - Code verifier: {codeVerifier}");
+                Debug.WriteLine($"[MusicBrainzService] Code: {OAuthKey} - Redirect URL: {redirectUri} - Code verifier: {codeVerifier}");
             }
 
-            string userauth = await LoginToMetaBrainz(parameters, "application/x-www-form-urlencoded");
+            string userauth = await LoginToMetaBrainz(parameters);
             if (string.IsNullOrEmpty(userauth))
             {
                 Debug.WriteLine("[MusicBrainzService] No authenticated user.");
@@ -428,7 +429,7 @@ namespace plugin
                 Debug.WriteLine("[MusicBrainzService] Authenticated user found.");
                 MusicBrainzOAuthData mbOAuthData = JsonConvert.DeserializeObject<MusicBrainzOAuthData>(userauth);
                 // add refresh token only if refresh. (i.e. new login)
-                if (!string.IsNullOrEmpty(userApiKey))
+                if (!string.IsNullOrEmpty(OAuthKey))
                 {
                     Settings.Default.refreshToken = mbOAuthData.refresh_token;
                 }
@@ -448,6 +449,7 @@ namespace plugin
         /// <summary>
         /// Revokes access to MusicBrainz and clears any associated data. (i.e. "log out")
         /// </summary>
+        /// TODO fix (send to MetaBrainz instead.)
         public async Task RevokeAccess()
         {
             string parameters = $"token={Settings.Default.refreshToken}&" +

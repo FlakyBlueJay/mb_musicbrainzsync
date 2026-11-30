@@ -111,7 +111,7 @@ namespace MusicBeePlugin
         public string stringVer = "";
 
         // MusicBrainz API instance
-        public MusicBrainzService mbz = new MusicBrainzService();
+        public MusicBrainzWebService mbz = new MusicBrainzWebService();
 
         // cancellation token
         CancellationTokenSource currentCancelSource;
