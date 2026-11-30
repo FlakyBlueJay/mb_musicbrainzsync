@@ -50,3 +50,6 @@ Before attempting to build, make sure you edit the following parameters in plugi
 - `ProgramPluginsDir`: Location of the MusicBee plugin directory
 
 Once cloned, just load `plugin.sln` in Visual Studio and build inside it.
+
+## Acknowledgements
+- The starter template for MusicBee plugins used by this plugin was created by iSplasher
