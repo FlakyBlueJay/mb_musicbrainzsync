@@ -179,9 +179,11 @@ namespace MusicBeePlugin
             about.ConfigurationPanelHeight = 90;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function
             // DO NOT decrease this height without testing on 100% and 200% DPI scaling!
             
-            AddMenuItems();
+            
             mbz.OAuthLoginCancelled += mbz_OnOAuthCancelled;
             mbz.LoginSuccessful += mbz_OnLoginSuccessful;
+            mbz.AccessRevoked += mbz_OnAccessRevoked;
+            AddMenuItems();
 
             return about;
         }
@@ -260,8 +262,12 @@ namespace MusicBeePlugin
                 revokeAccessLabel.LinkClicked += new LinkLabelLinkClickedEventHandler(revokeAccessLabel_Clicked);
 
                 // Hide the authentication panel if the user is already authenticated to MusicBrainz, or vice versa if not logged in.
-                //ToggleAuthPanelsVisibility();
-
+                if (!string.IsNullOrEmpty(Settings.Default.refreshToken))
+                {
+                    // this feels like a hack but it works lmao
+                    mbz_OnLoginSuccessful(this, Settings.Default.cachedUsername);
+                }
+                    
             }
 
             return false;
@@ -326,6 +332,7 @@ namespace MusicBeePlugin
 
         private void mbz_OnLoginSuccessful(object sender, string username)
         {
+            Debug.WriteLine("[Plugin] Login successful event received.");
             userAuthenticatedLabel.Text = $"Logged in as {username.ToString()}";
             authConfigPanel.Hide(); postAuthConfigPanel.Show();
         }
@@ -349,10 +356,14 @@ namespace MusicBeePlugin
             mbzAuthLabel.Enabled = true;
         }
 
-        // fire instead?
+        private void mbz_OnAccessRevoked(object sender, EventArgs e)
+        {
+            authConfigPanel.Show(); postAuthConfigPanel.Hide();
+        }
+
+
         private void mbzCancelLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
-            // tell MusicBrainzService the user cancelled the process, with the cancel token.
             currentCancelSource.Cancel();
         }
 
@@ -366,8 +377,6 @@ namespace MusicBeePlugin
         private async void revokeAccessLabel_Clicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
             await mbz.RevokeAccess();
-            // userAuthenticatedLabel.Text = "Logged in as %USERNAME%";
-            // ToggleAuthPanelsVisibility();
         }
 
         /// <summary>

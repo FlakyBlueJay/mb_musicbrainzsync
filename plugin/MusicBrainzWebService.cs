@@ -51,6 +51,7 @@ namespace plugin
         public event EventHandler OAuthLoginCancelled;
 
         public event EventHandler<string> LoginSuccessful;
+        public event EventHandler AccessRevoked;
 
         // ## JSON objects needed for Newtonsoft.Json deserialization
 
@@ -334,12 +335,7 @@ namespace plugin
 
         public void OnOAuthLoginCancelled()
         {
-            OAuthLoginCancelled.Invoke(this, EventArgs.Empty);
-        }
-
-        public void OnLoginSuccessful(string username)
-        {
-            LoginSuccessful.Invoke(this, username);
+            OAuthLoginCancelled?.Invoke(this, EventArgs.Empty);
         }
 
         // # User authentication functions
@@ -411,10 +407,11 @@ namespace plugin
             // access token should be changed regardless.
             mbzAccessToken = mbOAuthData.access_token;
             mbzAccessTokenExpiry = DateTime.Now.AddSeconds(mbOAuthData.expires_in);
+            Settings.Default.Save();
             MBzHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", mbzAccessToken);
             user = await GetUserName(); Settings.Default.cachedUsername = user;
             Settings.Default.Save();
-            LoginSuccessful.Invoke(this, user);
+            LoginSuccessful?.Invoke(this, user);
         }
         /// <summary>
         /// Revokes access to MusicBrainz and clears any associated data. (i.e. "log out")
@@ -424,9 +421,10 @@ namespace plugin
             string parameters = $"token={Settings.Default.refreshToken}&" +
                 $"client_id={OAuthClientId}&" +
                 $"client_secret={OAuthClientSecret}&";
-            string revokeRequest = await PostToMusicBrainz("/oauth2/revoke", parameters, "application/x-www-form-urlencoded");
+            string revokeRequest = await SendToMetaBrainz("/oauth2/revoke", parameters, "application/x-www-form-urlencoded");
             Settings.Default.refreshToken = null; Settings.Default.cachedUsername = null;
             Settings.Default.Save();
+            AccessRevoked?.Invoke(this, EventArgs.Empty);
         }
 
         // # User functions
