@@ -7,7 +7,6 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using MusicBeePlugin;
 using Newtonsoft.Json;
 using plugin.Properties;
@@ -184,11 +183,7 @@ namespace plugin
             if (string.IsNullOrEmpty(refreshToken))
             {
                 if (!silent)
-                {
-                    MessageBox.Show(
-                        "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.",
-                        "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                    ErrorOccurred?.Invoke(this, "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.");
                 return null;
             }
             else if (DateTime.Now >= mbzAccessTokenExpiry && !string.IsNullOrEmpty(refreshToken))
@@ -248,11 +243,7 @@ namespace plugin
             {
                 
                 if (!silent)
-                {
-                    MessageBox.Show(
-                        "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.",
-                        "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                    ErrorOccurred?.Invoke(this, "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.");
                 return null;
             }
             else if (DateTime.Now > mbzAccessTokenExpiry && (endpoint != "/oauth2/token"))
@@ -483,9 +474,7 @@ namespace plugin
         {
             if (user == null)
             {
-                MessageBox.Show(
-                    "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.",
-                    "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ErrorOccurred?.Invoke(this, "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.");
                 return;
             }
 
