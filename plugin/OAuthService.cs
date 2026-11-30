@@ -25,7 +25,6 @@ namespace plugin
          * Given that can cost money if even a free Cloudflare worker gets hammered, this will be done like *this* for now.
         */
 
-        public string MetaBrainzOAuthHost = "metabrainz.org";
         private string LoopbackUri = "http://127.0.0.1:8080/mbsync/auth/";
 
         private byte[] _codeVerifier = new byte[32];
@@ -60,7 +59,7 @@ namespace plugin
             };
 
             string authURL =
-                $"https://{MetaBrainzOAuthHost}/oauth2/authorize?";
+                $"https://{musicBrainzService.MetaBrainzServerUri}/oauth2/authorize?";
             byte paramCounter = 0;
             foreach (KeyValuePair<string, string> pair in queryParams)
             {

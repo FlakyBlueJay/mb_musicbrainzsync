@@ -347,7 +347,10 @@ namespace MusicBeePlugin
             Debug.WriteLine("[Plugin] Login successful event received.");
             if (userAuthenticatedLabel != null)
                 userAuthenticatedLabel.Text = $"Logged in as {username}";
-            //authConfigPanel.Hide(); postAuthConfigPanel.Show();
+            if (authConfigPanel != null && postAuthConfigPanel != null)
+            {
+                authConfigPanel.Hide(); postAuthConfigPanel.Show();
+            }
         }
 
         // # Plugin config panel events
@@ -530,7 +533,7 @@ namespace MusicBeePlugin
         private string GenerateMusicBrainzURL(MusicBeeTrack track, string entityType)
         {
             string MBID = string.Empty;
-            string MusicBrainzServer = mbz.MusicBrainzServer;
+            string MusicBrainzServer = mbz.MusicBrainzServerUri;
             switch (entityType)
             {
                 case "release-group":
@@ -598,7 +601,7 @@ namespace MusicBeePlugin
         private void OpenJSONDataInBrowser(MusicBeeTrack track, string entityType)
         {
             string MBID = string.Empty;
-            string MusicBrainzServer = mbz.MusicBrainzServer;
+            string MusicBrainzServer = mbz.MusicBrainzServerUri;
             switch (entityType)
             {
                 case "release-group":

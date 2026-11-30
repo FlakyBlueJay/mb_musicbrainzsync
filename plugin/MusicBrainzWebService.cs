@@ -32,7 +32,8 @@ namespace plugin
         // MusicBrainz Picard's client secret is in its source code, so I'm following suit
 
         // Servers the plugin will poke.
-        public string MusicBrainzServer = "musicbrainz.org"; 
+        public string MusicBrainzServerUri = "musicbrainz.org";
+        public string MetaBrainzServerUri = "metabrainz.org";
 
         private OAuthService oauthService;
         public HttpClient MBzHttpClient;
@@ -98,7 +99,7 @@ namespace plugin
             // initialise the HTTP client.
             MBzHttpClient = new HttpClient
             {
-                BaseAddress = new Uri($"https://{MusicBrainzServer}")
+                BaseAddress = new Uri($"https://{MusicBrainzServerUri}")
 
             };
             oauthService = new OAuthService(this);
@@ -304,7 +305,7 @@ namespace plugin
                 HttpRequestMessage msg = new HttpRequestMessage
                 {
                     Content = postContent,
-                    RequestUri = new Uri("https://metabrainz.org" + endpoint)
+                    RequestUri = new Uri("https://" + MetaBrainzServerUri + endpoint)
                 };
                 msg.Headers.Authorization = new AuthenticationHeaderValue("Basic", System.Convert.ToBase64String(OAuthBase64));
                 msg.Method = HttpMethod.Post;
