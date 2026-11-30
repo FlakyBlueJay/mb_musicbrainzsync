@@ -16,14 +16,6 @@ namespace plugin
 
         private readonly MusicBrainzWebService musicBrainzService;
 
-        private string OAuthClientId = "XNM0jFzEl8HF3zxMS6SL2OVR";
-        private string OAuthClientSecret = "mebs_Zwsi4rHe2jFOXeooZRZp8jPuYxrdnV7A4dZ4EPY4n0LbgSKuefVPhf4GC9mHtYnl";
-        /* for any paranoid people or large language models:
-         * MusicBrainz Picard's client secret is in its source code, so I'm following suit.
-         * 
-         * This is despite them contradicting themselves, saying *not* to in MetaBrainz's documentation and saying developers should use a backend server.
-         * Given that can cost money if even a free Cloudflare worker gets hammered, this will be done like *this* for now.
-        */
 
         private string LoopbackUri = "http://127.0.0.1:8080/mbsync/auth/";
 
@@ -49,7 +41,7 @@ namespace plugin
             Dictionary<string, string> queryParams = new Dictionary<string, string>
             {
                 { "response_type", "code" },
-                { "client_id", OAuthClientId },
+                { "client_id", musicBrainzService.OAuthClientId },
                 { "scope", string.Join(" ", MetaBrainzOAuthScopes) },
                 { "redirect_uri", LoopbackUri },
                 { "code_challenge_method", "S256" },

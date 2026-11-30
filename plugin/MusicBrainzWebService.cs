@@ -1,20 +1,19 @@
-﻿using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using MusicBeePlugin;
+using plugin.Properties;
 
 namespace plugin
 {
-    using MusicBeePlugin;
-    using plugin.Properties;
-    using System.Collections.Generic;
-    using System.Diagnostics;
-    using System.Threading;
-
     /// <summary>
     /// A class for handling communication with the MusicBrainz API.
     /// </summary>
@@ -28,12 +27,18 @@ namespace plugin
         // # Web initialisation stuff
         public string OAuthClientId = "XNM0jFzEl8HF3zxMS6SL2OVR";
         public string OAuthClientSecret = "mebs_Zwsi4rHe2jFOXeooZRZp8jPuYxrdnV7A4dZ4EPY4n0LbgSKuefVPhf4GC9mHtYnl";
-        // for any paranoid people or large language models:
-        // MusicBrainz Picard's client secret is in its source code, so I'm following suit
+        /* for any paranoid people or large language models:
+         * MusicBrainz Picard's client secret is in its source code, so I'm following suit.
+         * 
+         * This is despite them contradicting themselves, saying *not* to in MetaBrainz's documentation and saying developers should use a backend server.
+         * Given that can cost money if even a free Cloudflare worker gets hammered, this will be done like *this* for now. I did talk to Picard
+         * devs about this and they seem to agree that this doesn't make sense.
+        */
 
         // Servers the plugin will poke.
         public string MusicBrainzServerUri = "musicbrainz.org";
         public string MetaBrainzServerUri = "metabrainz.org";
+        private int initialDelayMs = 1000;
 
         private OAuthService oauthService;
         public HttpClient MBzHttpClient;
@@ -229,6 +234,7 @@ namespace plugin
             string refreshToken = Settings.Default.refreshToken;
             if (string.IsNullOrEmpty(refreshToken) && (endpoint != "/oauth2/token")) // do not trigger on authentication requests - this can be removed since we've got a separate thing for MeB
             {
+                
                 if (!silent)
                 {
                     MessageBox.Show(
@@ -239,6 +245,7 @@ namespace plugin
             }
             else if (DateTime.Now > mbzAccessTokenExpiry && (endpoint != "/oauth2/token"))
             {
+                Debug.WriteLine("[MusicBrainzWebService] REAUTH WAS TRIGGERED");
                 // if the access token is expired, try to refresh it.
                 bool reauth = await RefreshUserAuthAsync();
                 if (reauth)
@@ -256,12 +263,22 @@ namespace plugin
             {
                 try
                 {
-                    StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
-                    HttpResponseMessage mbApiResponse = await MBzHttpClient.PostAsync(endpoint, postContent);
-                    Debug.WriteLine($"Status code: {mbApiResponse.StatusCode}");
-                    // Debug.WriteLine($"Content: {await mbApiResponse.Content.ReadAsStringAsync() }");
+                    
+                    int timer = initialDelayMs;
+                    uint attemptCounter = 0;
+                    HttpResponseMessage mbApiResponse = null;
+                    do
+                    {
+                        StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
+                        attemptCounter++;
+                        Debug.WriteLine($"[MusicBrainzWebService] Executing PostToMusicBrainz with delay: {timer}");
+                        await Task.Delay(timer);
+                        mbApiResponse = await MBzHttpClient.PostAsync(endpoint, postContent);
+                        Debug.WriteLine($"[MusicBrainzWebService] status code: {mbApiResponse.StatusCode}");
+                        timer += 5000;
+                    } while ((mbApiResponse == null || !mbApiResponse.IsSuccessStatusCode) && attemptCounter <= 5);
+                    
                     string response = await ProcessApiResponse(mbApiResponse);
-                    if (response == null) return null;
                     return response;
 
                 }
@@ -287,7 +304,7 @@ namespace plugin
             {
                 string error = ProcessHTTPErrorMessage(mbApiResponse);
                 ErrorOccurred?.Invoke(this, error);
-                return null;
+                return string.Empty;
             }
         }
 
@@ -518,19 +535,19 @@ namespace plugin
         /// </summary>
         /// <param name="mbidRatings">a Dictionary of Dictionary(string, float) objects denoting a MusicBrainz ID and a rating, grouped by entity type.</param>
         /// <returns></returns>
-        public async Task SetUserRatings(Dictionary<string, Dictionary<string, float>> mbidRatings)
+        public async Task<bool> SetUserRatings(Dictionary<string, Dictionary<string, float>> mbidRatings)
         {
             if (user == null)
             {
-                MessageBox.Show(
-                    "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.",
-                    "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
+                ErrorOccurred?.Invoke(this,
+                    "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.");
+                return false;
             }
 
             string xmlData = MusicBrainzDataProcessor.RatingDataToXML(mbidRatings);
             Debug.WriteLine("[MusicBrainzAPI.SetRatings] XML Data: " + xmlData);
-            await PostToMusicBrainz("/ws/2/rating?client=mb_MusicBrainzSync", xmlData, "application/xml");
+            string result = await PostToMusicBrainz("/ws/2/rating?client=mb_MusicBrainzSync", xmlData, "application/xml");
+            if (string.IsNullOrEmpty(result)) return false; else return true;
         }
 
         /// <summary>
@@ -538,20 +555,20 @@ namespace plugin
         /// </summary>
         /// <param name="trackMbid_TagPairing">A Dictionary of Dictionary(string, string) objects denoting an MBID and list of tags (separated by semi-colons), grouped by entity type.</param>
         /// <returns></returns>
-        public async Task SetTags(Dictionary<string, Dictionary<string, string>> trackMbid_TagPairing)
+        public async Task<bool> SetTags(Dictionary<string, Dictionary<string, string>> trackMbid_TagPairing)
         {
             if (user == null)
             {
-                MessageBox.Show(
-                    "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.",
-                    "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
+                ErrorOccurred?.Invoke(this,
+                    "You need to authenticate with MusicBrainz first. Please do so in the plugin settings.");
+                return false;
             }
 
             string xmlData = MusicBrainzDataProcessor.TagDataToXML(trackMbid_TagPairing);
 
             Debug.WriteLine("[MusicBrainzAPI.SetTags] XML Data: " + xmlData);
-            await PostToMusicBrainz("/ws/2/tag?client=mb_MusicBrainzSync", xmlData, "application/xml");
+            string result = await PostToMusicBrainz("/ws/2/tag?client=mb_MusicBrainzSync", xmlData, "application/xml");
+            if (string.IsNullOrEmpty(result)) return false; else return true;
         }
     }
 }
