@@ -36,7 +36,7 @@ namespace plugin
 
         private OAuthService oauthService;
         public HttpClient MBzHttpClient;
-        HttpResponseMessage mbApiResponse;
+
         public string mbzAccessToken; public DateTime mbzAccessTokenExpiry;
         public string user = null;
 
@@ -119,8 +119,10 @@ namespace plugin
         /// <summary>
         /// Displays an error MessageBox depending on the HttpStatusCode, or the HttpStatusCode.BadRequest type retrieved from MusicBrainz.
         /// </summary>
-        internal void DisplayHTTPErrorMessage(System.Net.HttpStatusCode statusCode)
+        /// TODO move this out? MusicBrainzWebService seems to be doing a lot.
+        internal void DisplayHTTPErrorMessage(HttpResponseMessage mbApiResponse)
         {
+            System.Net.HttpStatusCode statusCode = mbApiResponse.StatusCode;
             string errorMessage = "";
             switch (statusCode)
             {
@@ -195,8 +197,7 @@ namespace plugin
                 }
                 else
                 {
-                    DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
-                    return null;
+                    throw new Exception("Cannot log in to user's MetaBrainz account as access token could not be refreshed.");
                 }
             }
             else
@@ -204,35 +205,10 @@ namespace plugin
                 try
                 {
                     Debug.WriteLine($"[MusicBrainzAPI.GetFromMusicBrainz] {MBzHttpClient.BaseAddress}{endpoint}");
-                    mbApiResponse = await MBzHttpClient.GetAsync(endpoint);
-                    if (mbApiResponse.IsSuccessStatusCode)
-                    {
-                        string result = await mbApiResponse.Content.ReadAsStringAsync();
-#if DEBUG
-                        Debug.WriteLine("[MusicBrainzAPI.GetFromMusicBrainz] Response from MusicBrainz: " + result);
-#endif
-                        return result;
-                    }
-                    else if (mbApiResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                    {
-
-                        bool reauth = await AuthenticateUser();
-                        if (reauth)
-                        {
-                            // try again.
-                            return await GetFromMusicBrainz(endpoint, data);
-                        }
-                        else
-                        {
-                            DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
-                            return null;
-                        }
-                    }
-                    else
-                    {
-                        DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
-                        return null;
-                    }
+                    HttpResponseMessage mbApiResponse = await MBzHttpClient.GetAsync(endpoint);
+                    string response = await ProcessApiResponse(mbApiResponse);
+                    if (response == null) return null;
+                    return response;
                 }
                 catch (HttpRequestException e) // catch all other HTTP exceptions here.
                 {
@@ -247,10 +223,10 @@ namespace plugin
         /// Generic function for handling POST functions to the MusicBrainz server.
         /// </summary>
         // TODO - sort this method out, as we're getting invalid request errors.
-        private async Task<string> PostToMusicBrainz(string endpoint, string data, string data_type = "application/json", bool silent = false, bool useMetaBrainz = false)
+        private async Task<string> PostToMusicBrainz(string endpoint, string data, string data_type = "application/json", bool silent = false)
         {
             string refreshToken = Settings.Default.refreshToken;
-            if (string.IsNullOrEmpty(refreshToken) && (endpoint != "/oauth2/token")) // do not trigger on authentication requests
+            if (string.IsNullOrEmpty(refreshToken) && (endpoint != "/oauth2/token")) // do not trigger on authentication requests - this can be removed since we've got a separate thing for MeB
             {
                 if (!silent)
                 {
@@ -271,8 +247,7 @@ namespace plugin
                 }
                 else
                 {
-                    DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
-                    return null;
+                    throw new Exception("Cannot log in to user's MetaBrainz account as access token could not be refreshed.");
                 }
             }
             else
@@ -280,38 +255,13 @@ namespace plugin
                 try
                 {
                     StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
-                    mbApiResponse = await MBzHttpClient.PostAsync(endpoint, postContent);
+                    HttpResponseMessage mbApiResponse = await MBzHttpClient.PostAsync(endpoint, postContent);
                     Debug.WriteLine($"Status code: {mbApiResponse.StatusCode}");
                     // Debug.WriteLine($"Content: {await mbApiResponse.Content.ReadAsStringAsync() }");
-                    if (mbApiResponse.IsSuccessStatusCode)
-                    {
-                        string result = await mbApiResponse.Content.ReadAsStringAsync();
-                        Debug.WriteLine("[MusicBrainzAPI.PostToMusicBrainz] JSON Response: " + result);
-                        // todo: does this output to XML as well? POST requires XML for certain.
-                        return result;
-                    }
-                    else if (mbApiResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                    {
-                        // if we get a 401 error, try to reauthenticate.
-                        bool userAuthenticated = await AuthenticateUser();
-                        if (userAuthenticated)
-                        {
-                            // try again.
-                            return await PostToMusicBrainz(endpoint, data, data_type);
-                        }
-                        else
-                        {
-                            MessageBox.Show(
-                                "An error has occurred attempting to authenticate with MusicBrainz.",
-                                "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return null;
-                        }
-                    }
-                    else
-                    {
-                        DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
-                        return null;
-                    }
+                    string response = await ProcessApiResponse(mbApiResponse);
+                    if (response == null) return null;
+                    return response;
+
                 }
                 catch (HttpRequestException e) // catch all other HTTP exceptions here.
                 {
@@ -321,53 +271,60 @@ namespace plugin
             }
         }
 
-        /// <summary>
-        /// Generic function for handling POST functions to the MusicBrainz server.
-        /// </summary>
-        private async Task<string> LoginToMetaBrainz(string data)
+        private async Task<string> ProcessApiResponse(HttpResponseMessage mbApiResponse)
         {
-                try
-                {
-                    StringContent postContent = new StringContent(data, Encoding.UTF8, "application/x-www-form-urlencoded");
-                    byte[] OAuthBase64 = System.Text.Encoding.UTF8.GetBytes($"{OAuthClientId}:{OAuthClientSecret}");
-                    HttpRequestMessage msg = new HttpRequestMessage
-                    {
-                        Content = postContent,
-                        RequestUri = new Uri("https://metabrainz.org/oauth2/token")
-                    };
-                    msg.Headers.Authorization = new AuthenticationHeaderValue("Basic", System.Convert.ToBase64String(OAuthBase64));
-                    msg.Method = HttpMethod.Post;
-                    mbApiResponse = await MBzHttpClient.SendAsync(msg);
-                    if (mbApiResponse.IsSuccessStatusCode)
-                    {
-                        string result = await mbApiResponse.Content.ReadAsStringAsync();
-                        Debug.WriteLine("[MusicBrainzAPI.PostToMusicBrainz] JSON Response: " + result);
-                        // todo: does this output to XML as well? POST requires XML for certain.
-                        return result;
-                    }
-                    else if (mbApiResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                    {
-                            MessageBox.Show(
-                                "An error has occurred attempting to authenticate with MusicBrainz.",
-                                "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return null;
-                    }
-                    else
-                    {
-                        DisplayHTTPErrorMessage(mbApiResponse.StatusCode);
-                        return null;
-                    }
-                }
-                catch (HttpRequestException e) // catch all other HTTP exceptions here.
-                {
-                    MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return null;
-                }
+            if (mbApiResponse.IsSuccessStatusCode)
+            {
+                string result = await mbApiResponse.Content.ReadAsStringAsync();
+                Debug.WriteLine("[MusicBrainzAPI.PostToMusicBrainz] JSON Response: " + result);
+                return result;
             }
+            else if (mbApiResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                MessageBox.Show(
+                    "An error has occurred attempting to communicate with MusicBrainz.",
+                    "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
+            else
+            {
+                DisplayHTTPErrorMessage(mbApiResponse);
+                return null;
+            }
+        }
 
         /// <summary>
-        /// Function to return an authentication URL.
+        /// Generic function for handling POST functions to the MetaBrainz server.
         /// </summary>
+        private async Task<string> SendToMetaBrainz(string endpoint, string data, string data_type)
+        {
+            if (endpoint[0] != '/') endpoint = "/" + endpoint;
+
+            try
+            {
+                StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
+                byte[] OAuthBase64 = System.Text.Encoding.UTF8.GetBytes($"{OAuthClientId}:{OAuthClientSecret}");
+                HttpRequestMessage msg = new HttpRequestMessage
+                {
+                    Content = postContent,
+                    RequestUri = new Uri("https://metabrainz.org" + endpoint)
+                };
+                msg.Headers.Authorization = new AuthenticationHeaderValue("Basic", System.Convert.ToBase64String(OAuthBase64));
+                msg.Method = HttpMethod.Post;
+                HttpResponseMessage mbApiResponse = await MBzHttpClient.SendAsync(msg);
+                string response = await ProcessApiResponse(mbApiResponse);
+                if (!string.IsNullOrEmpty(response))
+                    return response;
+            }
+            catch (HttpRequestException e) // catch all other HTTP exceptions here.
+            {
+                // TODO remove this?
+                MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
+            return null;
+        }
+
         public string GetAuthenticationURL()
         {
             return oauthService.GetAuthenticationURL();
@@ -385,7 +342,6 @@ namespace plugin
 
         public void OnLoginSuccessful(string username)
         {
-            // TODO add user.
             LoginSuccessful.Invoke(this, username);
         }
 
@@ -394,12 +350,12 @@ namespace plugin
         /// <summary>
         /// Authenticates the user, only refreshing the refresh token if the user has authenticated before.
         /// </summary>
-        public async Task<bool> AuthenticateUser(string OAuthKey = null, string redirectUri = "", string codeVerifier = "")
+        public async Task<bool> AuthenticateUser(string OAuthKey = null, string redirectUri = "", string codeVerifier = "", HttpResponseMessage response = null)
         {
             string parameters;
 
             // if user is sending an access token, assume they haven't logged in yet, otherwise assume refresh token.
-            // should this be an overload instead?
+            // TODO should this be an overload instead?
             if (string.IsNullOrEmpty(OAuthKey))
             {
                 parameters = "grant_type=refresh_token&" +
@@ -413,12 +369,10 @@ namespace plugin
                 parameters = "grant_type=authorization_code&" +
                    $"code={OAuthKey}&" +
                    $"redirect_uri={redirectUri}&" +
-                   $"code_verifier={codeVerifier}"; // Can't use a redirect URI due to MusicBee plugin restrictions, but it's required by the API.
-                Debug.WriteLine("[MusicBrainzService] Data ======");
-                Debug.WriteLine($"[MusicBrainzService] Code: {OAuthKey} - Redirect URL: {redirectUri} - Code verifier: {codeVerifier}");
+                   $"code_verifier={codeVerifier}";
             }
 
-            string userauth = await LoginToMetaBrainz(parameters);
+            string userauth = await SendToMetaBrainz("/oauth2/token", parameters, "application/x-www-form-urlencoded");
             if (string.IsNullOrEmpty(userauth))
             {
                 Debug.WriteLine("[MusicBrainzService] No authenticated user.");
@@ -495,7 +449,6 @@ namespace plugin
 
             foreach (string mbidUrl in mbidUrls)
             {
-                // TODO tags.
                 string[] mbidData = mbidUrl.Split('/');
                 string entity_type = mbidData[0]; string currentMbid = mbidData[1];
                 Debug.WriteLine($"Getting {entity_type} ID {currentMbid}");
