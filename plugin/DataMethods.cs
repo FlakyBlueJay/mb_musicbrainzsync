@@ -16,6 +16,7 @@ namespace MusicBeePlugin
 
         private async Task SendData()
         {
+            mbApiInterface.MB_SetBackgroundTaskMessage($"Submitting tag data to MusicBrainz...");
             mbApiInterface.Library_QueryFilesEx("domain=SelectedFiles", out string[] files);
             if (files == null)
             {
@@ -61,7 +62,6 @@ namespace MusicBeePlugin
 
                     if (allTagData.Count > 0)
                     {
-                        mbApiInterface.MB_SetBackgroundTaskMessage($"Submitting tag data to MusicBrainz...");
                         tagSuccess = await mbz.SetTags(allTagData);
                         Debug.WriteLine($"[DataMethods] success: {tagSuccess}");
                         
@@ -177,7 +177,7 @@ namespace MusicBeePlugin
 
                 }
 
-                mbApiInterface.MB_SetBackgroundTaskMessage("Done.");
+                mbApiInterface.MB_SetBackgroundTaskMessage("Successfully saved MusicBrainz tags and ratings to tracks.");
 
             }
             catch (MusicBeeTrack.UnsupportedFormatException e)

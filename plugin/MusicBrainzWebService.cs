@@ -1,15 +1,15 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading;
 using MusicBeePlugin;
+using Newtonsoft.Json;
 using plugin.Properties;
 
 namespace plugin
@@ -211,9 +211,21 @@ namespace plugin
                 try
                 {
                     Debug.WriteLine($"[MusicBrainzAPI.GetFromMusicBrainz] {MBzHttpClient.BaseAddress}{endpoint}");
-                    HttpResponseMessage mbApiResponse = await MBzHttpClient.GetAsync(endpoint);
+                    int timer = initialDelayMs;
+                    uint attemptCounter = 0;
+                    HttpResponseMessage mbApiResponse = null;
+                    do
+                    {
+                        //StringContent postContent = new StringContent(data, Encoding.UTF8, data_type);
+                        attemptCounter++;
+                        Debug.WriteLine($"[MusicBrainzWebService] Executing GetFromMusicBrainz with delay: {timer}");
+                        await Task.Delay(timer);
+                        mbApiResponse = await MBzHttpClient.GetAsync(endpoint);
+                        Debug.WriteLine($"[MusicBrainzWebService] status code: {mbApiResponse.StatusCode}");
+                        timer += 5000;
+                    } while ((mbApiResponse == null || !mbApiResponse.IsSuccessStatusCode) && attemptCounter <= 5);
+
                     string response = await ProcessApiResponse(mbApiResponse);
-                    if (response == null) return null;
                     return response;
                 }
                 catch (HttpRequestException e) // catch all other HTTP exceptions here.
@@ -493,6 +505,7 @@ namespace plugin
 
                 Debug.WriteLine($"/ws/2/{mbidUrl}?inc={incValue}&fmt=json");
                 string json = await GetFromMusicBrainz($"/ws/2/{mbidUrl}?inc={incValue}&fmt=json");
+
                 switch (entity_type)
                 {
                     case "release-group":
