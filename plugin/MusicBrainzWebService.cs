@@ -53,6 +53,8 @@ namespace plugin
         public event EventHandler<string> LoginSuccessful;
         public event EventHandler AccessRevoked;
 
+        public event EventHandler<string> ErrorOccurred;
+
         // ## JSON objects needed for Newtonsoft.Json deserialization
 
         /// <summary>
@@ -103,7 +105,7 @@ namespace plugin
 
             // MusicBrainz will reject requests that don't come from valid user agents.
             string stringVer = $"{ver.Major}.{ver.Minor}.{ver.Revision}";
-            MBzHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"mb_MusicBrainzSync/{stringVer} (https://github.com/FlakyBlueJay/mb_musicbrainzsync)");
+            MBzHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"mb_MusicBrainzSync/{stringVer} ( https://github.com/FlakyBlueJay/mb_musicbrainzsync )");
 
             // check if the user is logged in or not.
             if (string.IsNullOrEmpty(Settings.Default.refreshToken))
@@ -120,7 +122,7 @@ namespace plugin
         /// <summary>
         /// Displays an error MessageBox depending on the HttpStatusCode, or the HttpStatusCode.BadRequest type retrieved from MusicBrainz.
         /// </summary>
-        internal void DisplayHTTPErrorMessage(HttpResponseMessage mbApiResponse)
+        internal string ProcessHTTPErrorMessage(HttpResponseMessage mbApiResponse)
         {
             System.Net.HttpStatusCode statusCode = mbApiResponse.StatusCode;
             string errorMessage = "";
@@ -164,10 +166,7 @@ namespace plugin
                     break;
             }
 
-            MessageBox.Show(
-                $"Error: {errorMessage}", "MusicBrainz Sync",
-                MessageBoxButtons.OK, MessageBoxIcon.Error
-                );
+            return errorMessage;
         }
 
         /// <summary>
@@ -189,7 +188,7 @@ namespace plugin
             else if (DateTime.Now >= mbzAccessTokenExpiry && !string.IsNullOrEmpty(refreshToken))
             {
                 // if the access token is expired, try to refresh it.
-                bool reauth = await AuthenticateUser();
+                bool reauth = await RefreshUserAuthAsync();
                 if (reauth)
                 {
                     // try again.
@@ -197,7 +196,8 @@ namespace plugin
                 }
                 else
                 {
-                    throw new Exception("Cannot log in to user's MetaBrainz account as access token could not be refreshed.");
+                    ErrorOccurred?.Invoke(this, "Cannot log in to user's MetaBrainz account as access token could not be refreshed.");
+                    return null;
                 }
             }
             else
@@ -212,7 +212,8 @@ namespace plugin
                 }
                 catch (HttpRequestException e) // catch all other HTTP exceptions here.
                 {
-                    MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Debug.WriteLine(e.ToString());
+                    ErrorOccurred?.Invoke(this, "[GetFromMusicBrainz]\n"+e.Message+"\n"+e.StackTrace);
                     return null;
                 }
 
@@ -238,7 +239,7 @@ namespace plugin
             else if (DateTime.Now > mbzAccessTokenExpiry && (endpoint != "/oauth2/token"))
             {
                 // if the access token is expired, try to refresh it.
-                bool reauth = await AuthenticateUser();
+                bool reauth = await RefreshUserAuthAsync();
                 if (reauth)
                 {
                     // try again.
@@ -246,7 +247,8 @@ namespace plugin
                 }
                 else
                 {
-                    throw new Exception("Cannot log in to user's MetaBrainz account as access token could not be refreshed.");
+                    ErrorOccurred?.Invoke(this, "Cannot log in to user's MetaBrainz account as access token could not be refreshed.");
+                    return null;
                 }
             }
             else
@@ -264,7 +266,9 @@ namespace plugin
                 }
                 catch (HttpRequestException e) // catch all other HTTP exceptions here.
                 {
-                    MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // this feels redundant.
+                    Debug.WriteLine(e.ToString());
+                    ErrorOccurred?.Invoke(this, "[PostToMusicBrainz]\n" + e.Message);
                     return null;
                 }
             }
@@ -278,16 +282,10 @@ namespace plugin
                 Debug.WriteLine("[MusicBrainzAPI.PostToMusicBrainz] JSON Response: " + result);
                 return result;
             }
-            else if (mbApiResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                MessageBox.Show(
-                    "An error has occurred attempting to communicate with MusicBrainz.",
-                    "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return null;
-            }
             else
             {
-                DisplayHTTPErrorMessage(mbApiResponse);
+                string error = ProcessHTTPErrorMessage(mbApiResponse);
+                ErrorOccurred?.Invoke(this, error);
                 return null;
             }
         }
@@ -317,7 +315,8 @@ namespace plugin
             }
             catch (HttpRequestException e) // catch all other HTTP exceptions here.
             {
-                MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Debug.WriteLine(e.ToString());
+                ErrorOccurred?.Invoke(this, "[SendToMetaBrainz]\n" + e.Message + "\n" + e.StackTrace);
                 return null;
             }
             return null;
@@ -371,16 +370,16 @@ namespace plugin
         /// <summary>
         /// Authenticates an existing user using their refresh token.
         /// </summary>
-        public async Task<bool> AuthenticateUser()
+        public async Task<bool> RefreshUserAuthAsync()
         {
+            Debug.WriteLine("[MusicBrainzWebService] Refreshing user...");
             string parameters;
-
-      
                 parameters = "grant_type=refresh_token&" +
                 $"refresh_token={Settings.Default.refreshToken}&" +
                 $"client_id={OAuthClientId}&" +
                 $"client_secret={OAuthClientSecret}";
 
+            Debug.WriteLine("[MusicBrainzWebService] Sending refresh to metabrainz...");
             string userauth = await SendToMetaBrainz("/oauth2/token", parameters, "application/x-www-form-urlencoded");
             if (string.IsNullOrEmpty(userauth))
             {
@@ -398,14 +397,14 @@ namespace plugin
         {
             Debug.WriteLine("[MusicBrainzService] Authenticated user found.");
             MusicBrainzOAuthData mbOAuthData = JsonConvert.DeserializeObject<MusicBrainzOAuthData>(userauth);
-            // add refresh token only if refresh. (i.e. new login)
+            Settings.Default.refreshToken = mbOAuthData.refresh_token;
             if (!string.IsNullOrEmpty(OAuthKey))
             {
-                Settings.Default.refreshToken = mbOAuthData.refresh_token;
                 Settings.Default.MetaBrainzMigrationDone = true;
             }
             // access token should be changed regardless.
             mbzAccessToken = mbOAuthData.access_token;
+            Debug.WriteLine(mbOAuthData.expires_in);
             mbzAccessTokenExpiry = DateTime.Now.AddSeconds(mbOAuthData.expires_in);
             Settings.Default.Save();
             MBzHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", mbzAccessToken);

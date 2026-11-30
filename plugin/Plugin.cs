@@ -179,10 +179,6 @@ namespace MusicBeePlugin
             about.ConfigurationPanelHeight = 90;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function
             // DO NOT decrease this height without testing on 100% and 200% DPI scaling!
             
-            
-            mbz.OAuthLoginCancelled += mbz_OnOAuthCancelled;
-            mbz.LoginSuccessful += mbz_OnLoginSuccessful;
-            mbz.AccessRevoked += mbz_OnAccessRevoked;
             AddMenuItems();
 
             return about;
@@ -237,7 +233,6 @@ namespace MusicBeePlugin
 
                 userAuthenticatedLabel = new Label();
                 userAuthenticatedLabel.AutoSize = true;
-                userAuthenticatedLabel.Text = "Logged in as %USERNAME%";
                 userAuthenticatedLabel.Padding = new Padding(0, 0, 0, 5);
 
                 LinkLabel configLinkLabel = new LinkLabel();
@@ -264,19 +259,22 @@ namespace MusicBeePlugin
                 // Hide the authentication panel if the user is already authenticated to MusicBrainz, or vice versa if not logged in.
                 if (!string.IsNullOrEmpty(Settings.Default.refreshToken))
                 {
-                    // this feels like a hack but it works lmao
+                    userAuthenticatedLabel.Text = $"Logged in as {Settings.Default.cachedUsername}";
                     mbz_OnLoginSuccessful(this, Settings.Default.cachedUsername);
+                    authConfigPanel.Hide(); postAuthConfigPanel.Show();
                 }
-                    
+                else
+                {
+                    postAuthConfigPanel.Hide(); authConfigPanel.Show();
+                }
             }
 
             return false;
-
         }
 
         // receive event notifications from MusicBee
         // you need to set about.ReceiveNotificationFlags = PlayerEvents to receive all notifications, and not just the startup event
-        public void ReceiveNotification(string sourceFileUrl, NotificationType type)
+        public async Task ReceiveNotification(string sourceFileUrl, NotificationType type)
         {
             // perform some action depending on the notification type
             switch (type)
@@ -284,6 +282,10 @@ namespace MusicBeePlugin
                 case NotificationType.PluginStartup:
                     // perform startup initialisation
                     Debug.WriteLine($"[mbz_MusicBrainzSync] Plugin initialised - version: {stringVer} ");
+                    mbz.OAuthLoginCancelled += mbz_OnOAuthCancelled;
+                    mbz.LoginSuccessful += mbz_OnLoginSuccessful;
+                    mbz.AccessRevoked += mbz_OnAccessRevoked;
+                    mbz.ErrorOccurred += mbz_OnErrorOccurred;
                     bool MeBMigrationNeeded =
                         (!plugin.Properties.Settings.Default.MetaBrainzMigrationDone
                         && !string.IsNullOrEmpty(Settings.Default.refreshToken));
@@ -301,11 +303,21 @@ namespace MusicBeePlugin
 
                     if (!string.IsNullOrEmpty(plugin.Properties.Settings.Default.refreshToken))
                     {
+                        await mbz.RefreshUserAuthAsync();
                         mbApiInterface.MB_SetBackgroundTaskMessage($"mb_MusicBrainzSync: Logged in as {mbz.user}");
                     }
 
                     break;
             }
+        }
+
+        private void mbz_OnErrorOccurred(object sender, string error)
+        {
+            string errorMsg = @"An error occured when attempting to communicate to MusicBrainz:
+                                
+                                {0}";
+            errorMsg = string.Format(errorMsg, error);
+            MessageBox.Show(errorMsg, "mb_MusicBrainzSync", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         // # configure panel UI functions
@@ -333,8 +345,9 @@ namespace MusicBeePlugin
         private void mbz_OnLoginSuccessful(object sender, string username)
         {
             Debug.WriteLine("[Plugin] Login successful event received.");
-            userAuthenticatedLabel.Text = $"Logged in as {username.ToString()}";
-            authConfigPanel.Hide(); postAuthConfigPanel.Show();
+            if (userAuthenticatedLabel != null)
+                userAuthenticatedLabel.Text = $"Logged in as {username}";
+            //authConfigPanel.Hide(); postAuthConfigPanel.Show();
         }
 
         // # Plugin config panel events
