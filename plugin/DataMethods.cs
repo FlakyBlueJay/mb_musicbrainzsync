@@ -16,7 +16,7 @@ namespace MusicBeePlugin
 
         private async Task SendData()
         {
-            mbApiInterface.MB_SetBackgroundTaskMessage("Submitting all data to MusicBrainz...");
+            mbApiInterface.MB_SetBackgroundTaskMessage($"Submitting tag data to MusicBrainz...");
             mbApiInterface.Library_QueryFilesEx("domain=SelectedFiles", out string[] files);
             if (files == null)
             {
@@ -52,22 +52,46 @@ namespace MusicBeePlugin
                         TrackProcessor.ProcessForRatingUpload(tracks, "release-group", tracksAndRatings["release-group"]);
                     });
 
-                    if (allTagData.Count > 0)
-                    {
-                        await mbz.SetTags(allTagData);
-                        await Task.Delay(600); // wait half a second to avoid rate limiting
-                    }
-                    if (tracksAndRatings.Count > 0)
-                    {
-                        await mbz.SetUserRatings(tracksAndRatings);
-                    }
-
                     if (allTagData.Count == 0 && tracksAndRatings.Count == 0)
                     {
                         mbApiInterface.MB_SetBackgroundTaskMessage("No valid data found for submission.");
                         return;
                     }
-                    mbApiInterface.MB_SetBackgroundTaskMessage("Successfully submitted all data to MusicBrainz.");
+
+                    bool tagSuccess = false;
+
+                    if (allTagData.Count > 0)
+                    {
+                        tagSuccess = await mbz.SetTags(allTagData);
+                        Debug.WriteLine($"[DataMethods] success: {tagSuccess}");
+                        
+                        if (!tagSuccess)
+                        {
+                            mbApiInterface.MB_SetBackgroundTaskMessage("Attempt to submit data to MusicBrainz failed on tags.");
+                            return;
+                        }
+                            
+                    }
+
+                    if (tracksAndRatings.Count > 0)
+                    {
+                        mbApiInterface.MB_SetBackgroundTaskMessage($"Submitting rating data to MusicBrainz...");
+                        bool ratingSuccess = await mbz.SetUserRatings(tracksAndRatings);
+                        Debug.WriteLine($"[DataMethods] success: {ratingSuccess}");
+
+                        if (ratingSuccess)
+                            mbApiInterface.MB_SetBackgroundTaskMessage("Successfully submitted all data to MusicBrainz.");
+                        else
+                        {
+                            mbApiInterface.MB_SetBackgroundTaskMessage("Partially successful: Attempt to submit data to MusicBrainz failed on ratings.");
+                        }
+                        
+                    }
+                    else
+                    {
+                        if (tagSuccess)
+                            mbApiInterface.MB_SetBackgroundTaskMessage("Successfully submitted all data to MusicBrainz.");
+                    }
 
                 }
                 catch (MusicBeeTrack.UnsupportedFormatException e)
@@ -119,7 +143,6 @@ namespace MusicBeePlugin
                 foreach (var batch in onlineMbidBatches)
                 {
                     await mbz.GetAllData(batch.Value, data);
-                    await Task.Delay(1100); // wait just over a second to avoid rate limiting.
                 }
 
                 // 3. save the tag data.
@@ -154,7 +177,7 @@ namespace MusicBeePlugin
 
                 }
 
-                mbApiInterface.MB_SetBackgroundTaskMessage("Done.");
+                mbApiInterface.MB_SetBackgroundTaskMessage("Successfully saved MusicBrainz tags and ratings to tracks.");
 
             }
             catch (MusicBeeTrack.UnsupportedFormatException e)

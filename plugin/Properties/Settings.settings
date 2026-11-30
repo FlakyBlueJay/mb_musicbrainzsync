@@ -84,5 +84,8 @@ adult contemporary;current_genre</Value>
     <Setting Name="setWarningAcknowledged" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
+    <Setting Name="MetaBrainzMigrationDone" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

@@ -96,6 +96,7 @@ namespace MusicBeePlugin
     using System.Configuration;
     using System.Diagnostics;
     using System.Drawing;
+    using System.Threading;
     using System.Windows.Forms;
     using YourNamespace;
 
@@ -109,12 +110,17 @@ namespace MusicBeePlugin
         private PluginInfo about = new PluginInfo();
         public string stringVer = "";
 
-        // new MusicBrainz API instance
-        public MusicBrainzService mbz = new MusicBrainzService();
+        // MusicBrainz API instance
+        public MusicBrainzWebService mbz = new MusicBrainzWebService();
+
+        // cancellation token
+        CancellationTokenSource currentCancelSource;
 
         // expose shared controls as public variables, so it can be easily accessed by other functions.
         public TextBox mbzUserInputBox;
         public Label userAuthenticatedLabel;
+        LinkLabel mbzAuthLabel;
+        LinkLabel mbzCancelLabel;
         public TableLayoutPanel authConfigPanel;
         public TableLayoutPanel postAuthConfigPanel;
 
@@ -197,58 +203,36 @@ namespace MusicBeePlugin
                 authConfigPanel = GenerateTableLayoutPanel(1, 2);
 
                 TableLayoutPanel userInputPanel = GenerateTableLayoutPanel(2, 1);
-                TableLayoutPanel linkPanel = GenerateTableLayoutPanel(1, 2);
+                TableLayoutPanel authLinkPanel = GenerateTableLayoutPanel(1, 2);
 
-                // ### sub-panel for user input
-                Label mbzUserInputLabel = new Label();
-                mbzUserInputLabel.AutoSize = true;
-                mbzUserInputLabel.Text = "Access token from MusicBrainz:";
-                mbzUserInputLabel.TextAlign = ContentAlignment.MiddleLeft;
-                mbzUserInputLabel.Anchor = AnchorStyles.Left; // align the label so it doesn't look misplaced
-
-                mbzUserInputBox = new TextBox();
-                mbzUserInputBox.Dock = DockStyle.Fill;
-                mbzUserInputBox.ForeColor = Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                   SkinElement.SkinInputControl, ElementState.ElementStateDefault, ElementComponent.ComponentForeground));
-                mbzUserInputBox.BackColor = Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                   SkinElement.SkinInputControl, ElementState.ElementStateDefault, ElementComponent.ComponentBackground));
-                mbzUserInputBox.BorderStyle = BorderStyle.FixedSingle;
-                mbzUserInputBox.Padding = new Padding(0, 0, 0, 5);
-
-                userInputPanel.Controls.Add(mbzUserInputLabel, 0, 0);
-                userInputPanel.Controls.Add(mbzUserInputBox, 1, 0);
-
-                // ### sub-panel for links
-                LinkLabel mbzVerifyLabel = new LinkLabel();
-                mbzVerifyLabel.AutoSize = true;
-                mbzVerifyLabel.Text = "Log in to MusicBrainz";
-                mbzVerifyLabel.LinkColor = Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                    SkinElement.SkinInputControl, ElementState.ElementStateDefault, ElementComponent.ComponentForeground));
-                mbzVerifyLabel.Padding = new Padding(0, 0, 0, 5);
-
-                LinkLabel mbzAuthLabel = new LinkLabel();
+                mbzAuthLabel = new LinkLabel();
                 mbzAuthLabel.AutoSize = true;
-                mbzAuthLabel.Text = "Get an access token from MusicBrainz";
+                mbzAuthLabel.Text = "Log in to MusicBrainz";
                 mbzAuthLabel.LinkColor = Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
                     SkinElement.SkinInputControl, ElementState.ElementStateDefault, ElementComponent.ComponentForeground));
 
-                linkPanel.Controls.Add(mbzVerifyLabel, 0, 0);
-                linkPanel.Controls.Add(mbzAuthLabel, 0, 1);
+                mbzCancelLabel = new LinkLabel();
+                mbzCancelLabel.AutoSize = true;
+                mbzCancelLabel.Text = "Cancel login (auto after 1 min)";
+                mbzCancelLabel.LinkColor = Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
+                    SkinElement.SkinInputControl, ElementState.ElementStateDefault, ElementComponent.ComponentForeground));
+                mbzCancelLabel.Visible = false;
+
+                authLinkPanel.Controls.Add(mbzAuthLabel, 0, 0);
+                authLinkPanel.Controls.Add(mbzCancelLabel, 0, 1);
 
                 authConfigPanel.Controls.Add(userInputPanel, 0, 0);
-                authConfigPanel.Controls.Add(linkPanel, 0, 1);
+                authConfigPanel.Controls.Add(authLinkPanel, 0, 1);
                 mainPanel.Controls.Add(authConfigPanel);
 
                 // ### authentication panel events
-                mbzVerifyLabel.LinkClicked += new LinkLabelLinkClickedEventHandler(mbzVerifyLabel_LinkClicked);
                 mbzAuthLabel.LinkClicked += new LinkLabelLinkClickedEventHandler(mbzAuthLabel_LinkClicked);
-
+                mbzCancelLabel.LinkClicked += new LinkLabelLinkClickedEventHandler(mbzCancelLabel_LinkClicked);
                 // ## post-auth / logged in panel
                 postAuthConfigPanel = GenerateTableLayoutPanel(1, 3); postAuthConfigPanel.Hide();
 
                 userAuthenticatedLabel = new Label();
                 userAuthenticatedLabel.AutoSize = true;
-                userAuthenticatedLabel.Text = "Logged in as %USERNAME%";
                 userAuthenticatedLabel.Padding = new Padding(0, 0, 0, 5);
 
                 LinkLabel configLinkLabel = new LinkLabel();
@@ -273,17 +257,24 @@ namespace MusicBeePlugin
                 revokeAccessLabel.LinkClicked += new LinkLabelLinkClickedEventHandler(revokeAccessLabel_Clicked);
 
                 // Hide the authentication panel if the user is already authenticated to MusicBrainz, or vice versa if not logged in.
-                ToggleAuthPanelsVisibility();
-
+                if (!string.IsNullOrEmpty(Settings.Default.refreshToken))
+                {
+                    userAuthenticatedLabel.Text = $"Logged in as {Settings.Default.cachedUsername}";
+                    mbz_OnLoginSuccessful(this, Settings.Default.cachedUsername);
+                    authConfigPanel.Hide(); postAuthConfigPanel.Show();
+                }
+                else
+                {
+                    postAuthConfigPanel.Hide(); authConfigPanel.Show();
+                }
             }
 
             return false;
-
         }
 
         // receive event notifications from MusicBee
         // you need to set about.ReceiveNotificationFlags = PlayerEvents to receive all notifications, and not just the startup event
-        public void ReceiveNotification(string sourceFileUrl, NotificationType type)
+        public async Task ReceiveNotification(string sourceFileUrl, NotificationType type)
         {
             // perform some action depending on the notification type
             switch (type)
@@ -291,8 +282,28 @@ namespace MusicBeePlugin
                 case NotificationType.PluginStartup:
                     // perform startup initialisation
                     Debug.WriteLine($"[mbz_MusicBrainzSync] Plugin initialised - version: {stringVer} ");
+                    mbz.OAuthLoginCancelled += mbz_OnOAuthCancelled;
+                    mbz.LoginSuccessful += mbz_OnLoginSuccessful;
+                    mbz.AccessRevoked += mbz_OnAccessRevoked;
+                    mbz.ErrorOccurred += mbz_OnErrorOccurred;
+                    bool MeBMigrationNeeded =
+                        (!plugin.Properties.Settings.Default.MetaBrainzMigrationDone
+                        && !string.IsNullOrEmpty(Settings.Default.refreshToken));
+
+                    if (MeBMigrationNeeded)
+                    {
+                        // all that's needed is to clear the refresh token.
+                        plugin.Properties.Settings.Default.refreshToken = string.Empty;
+                        MessageBox.Show("You have been logged out from mb_MusicBrainz due to a migration to MetaBrainz. Please log in again to continue using the plugin.", "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        Debug.WriteLine("[mb_MusicBrainzSync] Initialisation: No migration needed as user is logged out or user has logged in using MeB already.");
+                    }
+
                     if (!string.IsNullOrEmpty(plugin.Properties.Settings.Default.refreshToken))
                     {
+                        await mbz.RefreshUserAuthAsync();
                         mbApiInterface.MB_SetBackgroundTaskMessage($"mb_MusicBrainzSync: Logged in as {mbz.user}");
                     }
 
@@ -300,6 +311,14 @@ namespace MusicBeePlugin
             }
         }
 
+        private void mbz_OnErrorOccurred(object sender, string error)
+        {
+            string errorMsg = @"An error occured when attempting to communicate to MusicBrainz:
+                                
+                                {0}";
+            errorMsg = string.Format(errorMsg, error);
+            MessageBox.Show(errorMsg, "mb_MusicBrainzSync", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
 
         // # configure panel UI functions
         private TableLayoutPanel GenerateTableLayoutPanel(int columns, int rows)
@@ -323,15 +342,13 @@ namespace MusicBeePlugin
             return tableLayoutPanel;
         }
 
-        private void ToggleAuthPanelsVisibility()
+        private void mbz_OnLoginSuccessful(object sender, string username)
         {
-            if (string.IsNullOrEmpty(Settings.Default.refreshToken))
+            Debug.WriteLine("[Plugin] Login successful event received.");
+            if (userAuthenticatedLabel != null)
+                userAuthenticatedLabel.Text = $"Logged in as {username}";
+            if (authConfigPanel != null && postAuthConfigPanel != null)
             {
-                authConfigPanel.Show(); postAuthConfigPanel.Hide();
-            }
-            else
-            {
-                userAuthenticatedLabel.Text = $"Logged in as {mbz.user}";
                 authConfigPanel.Hide(); postAuthConfigPanel.Show();
             }
         }
@@ -339,24 +356,31 @@ namespace MusicBeePlugin
         // # Plugin config panel events
         private void mbzAuthLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
-            // Test this functionality in WINE, too. This should just load the default web browser but, idk.
+            currentCancelSource = new CancellationTokenSource();
+            currentCancelSource.CancelAfter(60000);
 
             string mbzAuthUrl = mbz.GetAuthenticationURL();
+            mbz.StartOAuth(currentCancelSource.Token);
             OpenURL(mbzAuthUrl);
-
+            mbzAuthLabel.Enabled = false;
+            mbzCancelLabel.Show();
         }
 
-        private async void mbzVerifyLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
+        private void mbz_OnOAuthCancelled(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(mbzUserInputBox.Text))
-            {
-                bool userAuthenticated = await mbz.AuthenticateUser(mbzUserInputBox.Text);
-                if (userAuthenticated)
-                {
-                    userAuthenticatedLabel.Text = $"Logged in as {mbz.user}";
-                    ToggleAuthPanelsVisibility();
-                }
-            }
+            mbzCancelLabel.Hide();
+            mbzAuthLabel.Enabled = true;
+        }
+
+        private void mbz_OnAccessRevoked(object sender, EventArgs e)
+        {
+            authConfigPanel.Show(); postAuthConfigPanel.Hide();
+        }
+
+
+        private void mbzCancelLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
+        {
+            currentCancelSource.Cancel();
         }
 
         private void tagBindingConfigLabel_LinkClicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
@@ -369,9 +393,6 @@ namespace MusicBeePlugin
         private async void revokeAccessLabel_Clicked(object sender, System.Windows.Forms.LinkLabelLinkClickedEventArgs e)
         {
             await mbz.RevokeAccess();
-            mbzUserInputBox.Clear();
-            userAuthenticatedLabel.Text = "Logged in as %USERNAME%";
-            ToggleAuthPanelsVisibility();
         }
 
         /// <summary>
@@ -512,7 +533,7 @@ namespace MusicBeePlugin
         private string GenerateMusicBrainzURL(MusicBeeTrack track, string entityType)
         {
             string MBID = string.Empty;
-            string MusicBrainzServer = mbz.MusicBrainzServer;
+            string MusicBrainzServer = mbz.MusicBrainzServerUri;
             switch (entityType)
             {
                 case "release-group":
@@ -580,7 +601,7 @@ namespace MusicBeePlugin
         private void OpenJSONDataInBrowser(MusicBeeTrack track, string entityType)
         {
             string MBID = string.Empty;
-            string MusicBrainzServer = mbz.MusicBrainzServer;
+            string MusicBrainzServer = mbz.MusicBrainzServerUri;
             switch (entityType)
             {
                 case "release-group":

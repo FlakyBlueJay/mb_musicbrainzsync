@@ -408,4 +408,25 @@ namespace plugin
         [JsonProperty("count")]
         public int? Count { get; set; }
     }
+
+    /// <summary>
+    /// Object representation of the user JSON data received from MusicBrainz.
+    /// Partially implemented for now.
+    /// </summary>
+    public class MusicBrainzUser
+    {
+        // MusicBrainz reports the user name in the "sub" field, but we want to represent it as "username".
+        [JsonProperty("sub")]
+        public string username { get; set; }
+    }
+
+    // object version of the MusicBRainz error JSON data.
+    /// <summary>
+    /// Object representation of the error JSON data received from MusicBrainz.
+    /// </summary>
+    public class MusicBrainzAPIError
+    {
+        public string error { get; set; }
+        public string error_description { get; set; }
+    }
 }
