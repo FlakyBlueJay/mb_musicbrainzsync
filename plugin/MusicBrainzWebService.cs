@@ -119,7 +119,6 @@ namespace plugin
         /// <summary>
         /// Displays an error MessageBox depending on the HttpStatusCode, or the HttpStatusCode.BadRequest type retrieved from MusicBrainz.
         /// </summary>
-        /// TODO move this out? MusicBrainzWebService seems to be doing a lot.
         internal void DisplayHTTPErrorMessage(HttpResponseMessage mbApiResponse)
         {
             System.Net.HttpStatusCode statusCode = mbApiResponse.StatusCode;
@@ -222,7 +221,6 @@ namespace plugin
         /// <summary>
         /// Generic function for handling POST functions to the MusicBrainz server.
         /// </summary>
-        // TODO - sort this method out, as we're getting invalid request errors.
         private async Task<string> PostToMusicBrainz(string endpoint, string data, string data_type = "application/json", bool silent = false)
         {
             string refreshToken = Settings.Default.refreshToken;
@@ -318,7 +316,6 @@ namespace plugin
             }
             catch (HttpRequestException e) // catch all other HTTP exceptions here.
             {
-                // TODO remove this?
                 MessageBox.Show(e.ToString(), "MusicBrainz Sync", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return null;
             }
@@ -355,7 +352,6 @@ namespace plugin
             string parameters;
 
             // if user is sending an access token, assume they haven't logged in yet, otherwise assume refresh token.
-            // TODO should this be an overload instead?
             if (string.IsNullOrEmpty(OAuthKey))
             {
                 parameters = "grant_type=refresh_token&" +
@@ -403,7 +399,6 @@ namespace plugin
         /// <summary>
         /// Revokes access to MusicBrainz and clears any associated data. (i.e. "log out")
         /// </summary>
-        /// TODO fix (send to MetaBrainz instead.)
         public async Task RevokeAccess()
         {
             string parameters = $"token={Settings.Default.refreshToken}&" +
