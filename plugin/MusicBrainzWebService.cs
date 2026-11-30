@@ -73,27 +73,6 @@ namespace plugin
             public string refresh_token { get; set; }
         }
 
-        /// <summary>
-        /// Object representation of the user JSON data received from MusicBrainz.
-        /// Partially implemented for now.
-        /// </summary>
-        public class MusicBrainzUser
-        {
-            // MusicBrainz reports the user name in the "sub" field, but we want to represent it as "username".
-            [JsonProperty("sub")]
-            public string username { get; set; }
-        }
-
-        // object version of the MusicBRainz error JSON data.
-        /// <summary>
-        /// Object representation of the error JSON data received from MusicBrainz.
-        /// </summary>
-        public class MusicBrainzAPIError
-        {
-            public string error { get; set; }
-            public string error_description { get; set; }
-        }
-
         // # Initialisation
         /// <summary>
         /// The MusicBrainz handler interface.
@@ -127,7 +106,7 @@ namespace plugin
         /// <summary>
         /// Displays an error MessageBox depending on the HttpStatusCode, or the HttpStatusCode.BadRequest type retrieved from MusicBrainz.
         /// </summary>
-        internal string ProcessHTTPErrorMessage(HttpResponseMessage mbApiResponse)
+        private string ProcessHTTPErrorMessage(HttpResponseMessage mbApiResponse)
         {
             System.Net.HttpStatusCode statusCode = mbApiResponse.StatusCode;
             string errorMessage = "";
@@ -343,6 +322,7 @@ namespace plugin
             return null;
         }
 
+        // # User authentication functions
         public string GetAuthenticationURL()
         {
             return oauthService.GetAuthenticationURL();
@@ -357,8 +337,6 @@ namespace plugin
         {
             OAuthLoginCancelled?.Invoke(this, EventArgs.Empty);
         }
-
-        // # User authentication functions
 
         /// <summary>
         /// Authenticates a new user.
