@@ -398,17 +398,18 @@ namespace plugin
             Debug.WriteLine("[MusicBrainzService] Authenticated user found.");
             MusicBrainzOAuthData mbOAuthData = JsonConvert.DeserializeObject<MusicBrainzOAuthData>(userauth);
             Settings.Default.refreshToken = mbOAuthData.refresh_token;
-            if (!string.IsNullOrEmpty(OAuthKey))
-            {
-                Settings.Default.MetaBrainzMigrationDone = true;
-            }
+            
             // access token should be changed regardless.
             mbzAccessToken = mbOAuthData.access_token;
             Debug.WriteLine(mbOAuthData.expires_in);
             mbzAccessTokenExpiry = DateTime.Now.AddSeconds(mbOAuthData.expires_in);
             Settings.Default.Save();
             MBzHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", mbzAccessToken);
-            user = await GetUserName(); Settings.Default.cachedUsername = user;
+            if (!string.IsNullOrEmpty(OAuthKey))
+            {
+                Settings.Default.MetaBrainzMigrationDone = true;
+                user = await GetUserName(); Settings.Default.cachedUsername = user;
+            }
             Settings.Default.Save();
             LoginSuccessful?.Invoke(this, user);
         }
