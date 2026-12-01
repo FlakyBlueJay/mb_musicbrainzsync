@@ -6,7 +6,6 @@
     <AssemblyTitle>MusicBrainz Sync</AssemblyTitle>    <!-- This is the title of the plugin AND DLL -->
     <Company>Flaky</Company>    <!-- This is the name of the author -->
     <Description>Sync your tags/ratings to your account on MusicBrainz.</Description><!-- This is the description of the plugin AND DLL -->
-	  <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <!-- CUSTOM PROPERTIES (referenced in tasks below) -->
