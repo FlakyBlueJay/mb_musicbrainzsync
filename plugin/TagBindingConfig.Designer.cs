@@ -147,10 +147,10 @@
             // separateCheckBox
             // 
             this.separateCheckBox.AutoSize = true;
-            this.separateCheckBox.Location = new System.Drawing.Point(5, 5);
-            this.separateCheckBox.Margin = new System.Windows.Forms.Padding(5);
+            this.separateCheckBox.Location = new System.Drawing.Point(7, 6);
+            this.separateCheckBox.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.separateCheckBox.Name = "separateCheckBox";
-            this.separateCheckBox.Size = new System.Drawing.Size(465, 24);
+            this.separateCheckBox.Size = new System.Drawing.Size(634, 29);
             this.separateCheckBox.TabIndex = 0;
             this.separateCheckBox.Text = "Submit separate tags to releases and release groups.             ";
             this.separateCheckBox.UseVisualStyleBackColor = true;
@@ -160,11 +160,11 @@
             // 
             this.separateHelperLabel.AutoSize = true;
             this.separateHelperLabel.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.separateHelperLabel.Location = new System.Drawing.Point(5, 34);
-            this.separateHelperLabel.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.separateHelperLabel.Location = new System.Drawing.Point(7, 41);
+            this.separateHelperLabel.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.separateHelperLabel.Name = "separateHelperLabel";
-            this.separateHelperLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 9);
-            this.separateHelperLabel.Size = new System.Drawing.Size(446, 49);
+            this.separateHelperLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 11);
+            this.separateHelperLabel.Size = new System.Drawing.Size(609, 61);
             this.separateHelperLabel.TabIndex = 1;
             this.separateHelperLabel.Text = "Useful if you use separate tags for whole releases (e.g. album genres)";
             // 
@@ -172,9 +172,11 @@
             // 
             this.tagGroupBox.Controls.Add(this.tagTabControl);
             this.tagGroupBox.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tagGroupBox.Location = new System.Drawing.Point(3, 86);
+            this.tagGroupBox.Location = new System.Drawing.Point(4, 106);
+            this.tagGroupBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.tagGroupBox.Name = "tagGroupBox";
-            this.tagGroupBox.Size = new System.Drawing.Size(492, 567);
+            this.tagGroupBox.Padding = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.tagGroupBox.Size = new System.Drawing.Size(649, 706);
             this.tagGroupBox.TabIndex = 3;
             this.tagGroupBox.TabStop = false;
             this.tagGroupBox.Text = "Tags";
@@ -185,21 +187,21 @@
             this.tagTabControl.Controls.Add(this.releaseTab);
             this.tagTabControl.Controls.Add(this.releaseGroupTab);
             this.tagTabControl.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tagTabControl.Location = new System.Drawing.Point(3, 22);
-            this.tagTabControl.Margin = new System.Windows.Forms.Padding(5);
+            this.tagTabControl.Location = new System.Drawing.Point(4, 28);
+            this.tagTabControl.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.tagTabControl.Name = "tagTabControl";
             this.tagTabControl.SelectedIndex = 0;
-            this.tagTabControl.Size = new System.Drawing.Size(486, 542);
+            this.tagTabControl.Size = new System.Drawing.Size(641, 674);
             this.tagTabControl.TabIndex = 0;
             // 
             // trackTab
             // 
             this.trackTab.Controls.Add(this.trackListBox);
-            this.trackTab.Location = new System.Drawing.Point(4, 29);
-            this.trackTab.Margin = new System.Windows.Forms.Padding(5);
+            this.trackTab.Location = new System.Drawing.Point(8, 39);
+            this.trackTab.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.trackTab.Name = "trackTab";
-            this.trackTab.Padding = new System.Windows.Forms.Padding(5);
-            this.trackTab.Size = new System.Drawing.Size(478, 509);
+            this.trackTab.Padding = new System.Windows.Forms.Padding(7, 6, 7, 6);
+            this.trackTab.Size = new System.Drawing.Size(625, 627);
             this.trackTab.TabIndex = 0;
             this.trackTab.Text = "Tracks/Recordings";
             this.trackTab.UseVisualStyleBackColor = true;
@@ -208,21 +210,21 @@
             // 
             this.trackListBox.Dock = System.Windows.Forms.DockStyle.Fill;
             this.trackListBox.FormattingEnabled = true;
-            this.trackListBox.Location = new System.Drawing.Point(5, 5);
-            this.trackListBox.Margin = new System.Windows.Forms.Padding(5);
+            this.trackListBox.Location = new System.Drawing.Point(7, 6);
+            this.trackListBox.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.trackListBox.Name = "trackListBox";
-            this.trackListBox.Size = new System.Drawing.Size(468, 499);
+            this.trackListBox.Size = new System.Drawing.Size(611, 615);
             this.trackListBox.TabIndex = 0;
             this.trackListBox.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.trackListBox_ItemCheck);
             // 
             // releaseTab
             // 
             this.releaseTab.Controls.Add(this.releaseListBox);
-            this.releaseTab.Location = new System.Drawing.Point(4, 29);
-            this.releaseTab.Margin = new System.Windows.Forms.Padding(5);
+            this.releaseTab.Location = new System.Drawing.Point(8, 39);
+            this.releaseTab.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.releaseTab.Name = "releaseTab";
-            this.releaseTab.Padding = new System.Windows.Forms.Padding(5);
-            this.releaseTab.Size = new System.Drawing.Size(478, 509);
+            this.releaseTab.Padding = new System.Windows.Forms.Padding(7, 6, 7, 6);
+            this.releaseTab.Size = new System.Drawing.Size(632, 605);
             this.releaseTab.TabIndex = 1;
             this.releaseTab.Text = "Releases";
             this.releaseTab.UseVisualStyleBackColor = true;
@@ -231,19 +233,19 @@
             // 
             this.releaseListBox.Dock = System.Windows.Forms.DockStyle.Fill;
             this.releaseListBox.FormattingEnabled = true;
-            this.releaseListBox.Location = new System.Drawing.Point(5, 5);
-            this.releaseListBox.Margin = new System.Windows.Forms.Padding(5);
+            this.releaseListBox.Location = new System.Drawing.Point(7, 6);
+            this.releaseListBox.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.releaseListBox.Name = "releaseListBox";
-            this.releaseListBox.Size = new System.Drawing.Size(468, 499);
+            this.releaseListBox.Size = new System.Drawing.Size(618, 593);
             this.releaseListBox.TabIndex = 0;
             // 
             // releaseGroupTab
             // 
             this.releaseGroupTab.Controls.Add(this.releaseGroupListBox);
-            this.releaseGroupTab.Location = new System.Drawing.Point(4, 29);
-            this.releaseGroupTab.Margin = new System.Windows.Forms.Padding(5);
+            this.releaseGroupTab.Location = new System.Drawing.Point(8, 39);
+            this.releaseGroupTab.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.releaseGroupTab.Name = "releaseGroupTab";
-            this.releaseGroupTab.Size = new System.Drawing.Size(478, 509);
+            this.releaseGroupTab.Size = new System.Drawing.Size(632, 605);
             this.releaseGroupTab.TabIndex = 2;
             this.releaseGroupTab.Text = "Release Groups";
             this.releaseGroupTab.UseVisualStyleBackColor = true;
@@ -253,19 +255,19 @@
             this.releaseGroupListBox.Dock = System.Windows.Forms.DockStyle.Fill;
             this.releaseGroupListBox.FormattingEnabled = true;
             this.releaseGroupListBox.Location = new System.Drawing.Point(0, 0);
-            this.releaseGroupListBox.Margin = new System.Windows.Forms.Padding(5);
+            this.releaseGroupListBox.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.releaseGroupListBox.Name = "releaseGroupListBox";
-            this.releaseGroupListBox.Size = new System.Drawing.Size(478, 509);
+            this.releaseGroupListBox.Size = new System.Drawing.Size(632, 605);
             this.releaseGroupListBox.TabIndex = 0;
             // 
             // saveNote
             // 
             this.saveNote.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.saveNote.AutoSize = true;
-            this.saveNote.Location = new System.Drawing.Point(74, 45);
-            this.saveNote.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.saveNote.Location = new System.Drawing.Point(79, 56);
+            this.saveNote.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.saveNote.Name = "saveNote";
-            this.saveNote.Size = new System.Drawing.Size(437, 40);
+            this.saveNote.Size = new System.Drawing.Size(601, 50);
             this.saveNote.TabIndex = 6;
             this.saveNote.Text = "Settings are automatically saved upon clicking Save or Apply, independent from Mu" +
     "sicBee.";
@@ -280,18 +282,18 @@
             this.buttonPanel.Controls.Add(this.saveNote);
             this.buttonPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.buttonPanel.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            this.buttonPanel.Location = new System.Drawing.Point(5, 714);
-            this.buttonPanel.Margin = new System.Windows.Forms.Padding(5);
+            this.buttonPanel.Location = new System.Drawing.Point(7, 893);
+            this.buttonPanel.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.buttonPanel.Name = "buttonPanel";
-            this.buttonPanel.Size = new System.Drawing.Size(516, 85);
+            this.buttonPanel.Size = new System.Drawing.Size(687, 106);
             this.buttonPanel.TabIndex = 5;
             // 
             // cancelButton
             // 
-            this.cancelButton.Location = new System.Drawing.Point(398, 5);
-            this.cancelButton.Margin = new System.Windows.Forms.Padding(5);
+            this.cancelButton.Location = new System.Drawing.Point(529, 6);
+            this.cancelButton.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.cancelButton.Name = "cancelButton";
-            this.cancelButton.Size = new System.Drawing.Size(113, 35);
+            this.cancelButton.Size = new System.Drawing.Size(151, 44);
             this.cancelButton.TabIndex = 1;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
@@ -299,10 +301,10 @@
             // 
             // OKButton
             // 
-            this.OKButton.Location = new System.Drawing.Point(275, 5);
-            this.OKButton.Margin = new System.Windows.Forms.Padding(5);
+            this.OKButton.Location = new System.Drawing.Point(364, 6);
+            this.OKButton.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.OKButton.Name = "OKButton";
-            this.OKButton.Size = new System.Drawing.Size(113, 35);
+            this.OKButton.Size = new System.Drawing.Size(151, 44);
             this.OKButton.TabIndex = 0;
             this.OKButton.Text = "Save";
             this.OKButton.UseVisualStyleBackColor = true;
@@ -310,10 +312,10 @@
             // 
             // applyButton
             // 
-            this.applyButton.Location = new System.Drawing.Point(152, 5);
-            this.applyButton.Margin = new System.Windows.Forms.Padding(5);
+            this.applyButton.Location = new System.Drawing.Point(199, 6);
+            this.applyButton.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.applyButton.Name = "applyButton";
-            this.applyButton.Size = new System.Drawing.Size(113, 35);
+            this.applyButton.Size = new System.Drawing.Size(151, 44);
             this.applyButton.TabIndex = 7;
             this.applyButton.Text = "Apply";
             this.applyButton.UseVisualStyleBackColor = true;
@@ -326,21 +328,21 @@
             this.mainTabControl.Controls.Add(this.findReplacePage);
             this.mainTabControl.Controls.Add(this.otherSettingsPage);
             this.mainTabControl.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.mainTabControl.Location = new System.Drawing.Point(5, 5);
-            this.mainTabControl.Margin = new System.Windows.Forms.Padding(5);
+            this.mainTabControl.Location = new System.Drawing.Point(7, 6);
+            this.mainTabControl.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.mainTabControl.Name = "mainTabControl";
             this.mainTabControl.SelectedIndex = 0;
-            this.mainTabControl.Size = new System.Drawing.Size(516, 699);
+            this.mainTabControl.Size = new System.Drawing.Size(687, 875);
             this.mainTabControl.TabIndex = 1;
             // 
             // tagBindingPage
             // 
             this.tagBindingPage.Controls.Add(this.tagBindingLayoutPanel);
-            this.tagBindingPage.Location = new System.Drawing.Point(4, 29);
-            this.tagBindingPage.Margin = new System.Windows.Forms.Padding(5);
+            this.tagBindingPage.Location = new System.Drawing.Point(8, 39);
+            this.tagBindingPage.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.tagBindingPage.Name = "tagBindingPage";
-            this.tagBindingPage.Padding = new System.Windows.Forms.Padding(5);
-            this.tagBindingPage.Size = new System.Drawing.Size(508, 666);
+            this.tagBindingPage.Padding = new System.Windows.Forms.Padding(7, 6, 7, 6);
+            this.tagBindingPage.Size = new System.Drawing.Size(671, 828);
             this.tagBindingPage.TabIndex = 0;
             this.tagBindingPage.Text = "Tag Uploading";
             this.tagBindingPage.UseVisualStyleBackColor = true;
@@ -354,8 +356,8 @@
             this.tagBindingLayoutPanel.Controls.Add(this.separateHelperLabel, 0, 1);
             this.tagBindingLayoutPanel.Controls.Add(this.separateCheckBox, 0, 0);
             this.tagBindingLayoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tagBindingLayoutPanel.Location = new System.Drawing.Point(5, 5);
-            this.tagBindingLayoutPanel.Margin = new System.Windows.Forms.Padding(5);
+            this.tagBindingLayoutPanel.Location = new System.Drawing.Point(7, 6);
+            this.tagBindingLayoutPanel.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.tagBindingLayoutPanel.Name = "tagBindingLayoutPanel";
             this.tagBindingLayoutPanel.RowCount = 5;
             this.tagBindingLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -363,17 +365,17 @@
             this.tagBindingLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tagBindingLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tagBindingLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tagBindingLayoutPanel.Size = new System.Drawing.Size(498, 656);
+            this.tagBindingLayoutPanel.Size = new System.Drawing.Size(657, 816);
             this.tagBindingLayoutPanel.TabIndex = 1;
             // 
             // tagDownloadPage
             // 
             this.tagDownloadPage.Controls.Add(this.downloadTabControl);
-            this.tagDownloadPage.Location = new System.Drawing.Point(4, 29);
-            this.tagDownloadPage.Margin = new System.Windows.Forms.Padding(2);
+            this.tagDownloadPage.Location = new System.Drawing.Point(8, 39);
+            this.tagDownloadPage.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.tagDownloadPage.Name = "tagDownloadPage";
-            this.tagDownloadPage.Padding = new System.Windows.Forms.Padding(2);
-            this.tagDownloadPage.Size = new System.Drawing.Size(508, 666);
+            this.tagDownloadPage.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.tagDownloadPage.Size = new System.Drawing.Size(671, 828);
             this.tagDownloadPage.TabIndex = 4;
             this.tagDownloadPage.Text = "Tag Downloading";
             this.tagDownloadPage.UseVisualStyleBackColor = true;
@@ -384,21 +386,21 @@
             this.downloadTabControl.Controls.Add(this.fieldAssignmentTab);
             this.downloadTabControl.Controls.Add(this.individualTagMoveTab);
             this.downloadTabControl.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.downloadTabControl.Location = new System.Drawing.Point(2, 2);
-            this.downloadTabControl.Margin = new System.Windows.Forms.Padding(2);
+            this.downloadTabControl.Location = new System.Drawing.Point(3, 2);
+            this.downloadTabControl.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.downloadTabControl.Name = "downloadTabControl";
             this.downloadTabControl.SelectedIndex = 0;
-            this.downloadTabControl.Size = new System.Drawing.Size(504, 662);
+            this.downloadTabControl.Size = new System.Drawing.Size(665, 824);
             this.downloadTabControl.TabIndex = 0;
             // 
             // downloadGeneralTab
             // 
             this.downloadGeneralTab.Controls.Add(this.downloadMainLayout);
-            this.downloadGeneralTab.Location = new System.Drawing.Point(4, 29);
-            this.downloadGeneralTab.Margin = new System.Windows.Forms.Padding(2);
+            this.downloadGeneralTab.Location = new System.Drawing.Point(8, 39);
+            this.downloadGeneralTab.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.downloadGeneralTab.Name = "downloadGeneralTab";
-            this.downloadGeneralTab.Padding = new System.Windows.Forms.Padding(2);
-            this.downloadGeneralTab.Size = new System.Drawing.Size(496, 629);
+            this.downloadGeneralTab.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.downloadGeneralTab.Size = new System.Drawing.Size(649, 777);
             this.downloadGeneralTab.TabIndex = 0;
             this.downloadGeneralTab.Text = "General";
             this.downloadGeneralTab.UseVisualStyleBackColor = true;
@@ -419,9 +421,10 @@
             this.downloadMainLayout.Controls.Add(this.thresholdTableLayout);
             this.downloadMainLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.downloadMainLayout.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.downloadMainLayout.Location = new System.Drawing.Point(2, 2);
+            this.downloadMainLayout.Location = new System.Drawing.Point(3, 2);
+            this.downloadMainLayout.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.downloadMainLayout.Name = "downloadMainLayout";
-            this.downloadMainLayout.Size = new System.Drawing.Size(492, 625);
+            this.downloadMainLayout.Size = new System.Drawing.Size(643, 773);
             this.downloadMainLayout.TabIndex = 0;
             this.downloadMainLayout.WrapContents = false;
             // 
@@ -429,19 +432,20 @@
             // 
             this.formattingTitle.AutoSize = true;
             this.formattingTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.142858F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.formattingTitle.Location = new System.Drawing.Point(3, 0);
+            this.formattingTitle.Location = new System.Drawing.Point(4, 0);
+            this.formattingTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.formattingTitle.Name = "formattingTitle";
-            this.formattingTitle.Size = new System.Drawing.Size(99, 20);
+            this.formattingTitle.Size = new System.Drawing.Size(126, 26);
             this.formattingTitle.TabIndex = 29;
             this.formattingTitle.Text = "Formatting";
             // 
             // letterCasingLabel
             // 
             this.letterCasingLabel.AutoSize = true;
-            this.letterCasingLabel.Location = new System.Drawing.Point(5, 20);
-            this.letterCasingLabel.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.letterCasingLabel.Location = new System.Drawing.Point(7, 26);
+            this.letterCasingLabel.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.letterCasingLabel.Name = "letterCasingLabel";
-            this.letterCasingLabel.Size = new System.Drawing.Size(163, 20);
+            this.letterCasingLabel.Size = new System.Drawing.Size(220, 25);
             this.letterCasingLabel.TabIndex = 30;
             this.letterCasingLabel.Text = "Letter casing for tags:";
             // 
@@ -452,27 +456,30 @@
             "Letter Case",
             "Sentence case",
             "lower case"});
-            this.letterCasingComboBox.Location = new System.Drawing.Point(3, 43);
+            this.letterCasingComboBox.Location = new System.Drawing.Point(4, 55);
+            this.letterCasingComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.letterCasingComboBox.Name = "letterCasingComboBox";
-            this.letterCasingComboBox.Size = new System.Drawing.Size(231, 28);
+            this.letterCasingComboBox.Size = new System.Drawing.Size(307, 33);
             this.letterCasingComboBox.TabIndex = 22;
             // 
             // userTagConfigTitle
             // 
             this.userTagConfigTitle.AutoSize = true;
             this.userTagConfigTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.142858F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.userTagConfigTitle.Location = new System.Drawing.Point(3, 74);
+            this.userTagConfigTitle.Location = new System.Drawing.Point(4, 92);
+            this.userTagConfigTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.userTagConfigTitle.Name = "userTagConfigTitle";
-            this.userTagConfigTitle.Size = new System.Drawing.Size(91, 20);
+            this.userTagConfigTitle.Size = new System.Drawing.Size(114, 26);
             this.userTagConfigTitle.TabIndex = 23;
             this.userTagConfigTitle.Text = "User tags";
             // 
             // userTagsCheckBox
             // 
             this.userTagsCheckBox.AutoSize = true;
-            this.userTagsCheckBox.Location = new System.Drawing.Point(3, 97);
+            this.userTagsCheckBox.Location = new System.Drawing.Point(4, 122);
+            this.userTagsCheckBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.userTagsCheckBox.Name = "userTagsCheckBox";
-            this.userTagsCheckBox.Size = new System.Drawing.Size(230, 24);
+            this.userTagsCheckBox.Size = new System.Drawing.Size(311, 29);
             this.userTagsCheckBox.TabIndex = 24;
             this.userTagsCheckBox.Text = "Download only my own tags";
             this.userTagsCheckBox.UseVisualStyleBackColor = true;
@@ -482,18 +489,20 @@
             // 
             this.genreConfigTitle.AutoSize = true;
             this.genreConfigTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.142858F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.genreConfigTitle.Location = new System.Drawing.Point(3, 124);
+            this.genreConfigTitle.Location = new System.Drawing.Point(4, 155);
+            this.genreConfigTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.genreConfigTitle.Name = "genreConfigTitle";
-            this.genreConfigTitle.Size = new System.Drawing.Size(70, 20);
+            this.genreConfigTitle.Size = new System.Drawing.Size(89, 26);
             this.genreConfigTitle.TabIndex = 5;
             this.genreConfigTitle.Text = "Genres";
             // 
             // genreDownloadCheckBox
             // 
             this.genreDownloadCheckBox.AutoSize = true;
-            this.genreDownloadCheckBox.Location = new System.Drawing.Point(3, 147);
+            this.genreDownloadCheckBox.Location = new System.Drawing.Point(4, 185);
+            this.genreDownloadCheckBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.genreDownloadCheckBox.Name = "genreDownloadCheckBox";
-            this.genreDownloadCheckBox.Size = new System.Drawing.Size(273, 24);
+            this.genreDownloadCheckBox.Size = new System.Drawing.Size(365, 29);
             this.genreDownloadCheckBox.TabIndex = 6;
             this.genreDownloadCheckBox.Text = "Separate genres and regular tags";
             this.genreDownloadCheckBox.UseVisualStyleBackColor = true;
@@ -503,11 +512,11 @@
             // 
             this.genreSepNote.AutoSize = true;
             this.genreSepNote.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.genreSepNote.Location = new System.Drawing.Point(5, 174);
-            this.genreSepNote.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.genreSepNote.Location = new System.Drawing.Point(7, 218);
+            this.genreSepNote.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.genreSepNote.Name = "genreSepNote";
-            this.genreSepNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 9);
-            this.genreSepNote.Size = new System.Drawing.Size(427, 49);
+            this.genreSepNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 11);
+            this.genreSepNote.Size = new System.Drawing.Size(594, 61);
             this.genreSepNote.TabIndex = 7;
             this.genreSepNote.Text = "This will ask MusicBrainz for genres as well as tags, and will separate genres an" +
     "d regular tags upon retrieval.\r\n";
@@ -516,24 +525,26 @@
             // 
             this.tagThresholdTitle.AutoSize = true;
             this.tagThresholdTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.142858F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tagThresholdTitle.Location = new System.Drawing.Point(3, 223);
+            this.tagThresholdTitle.Location = new System.Drawing.Point(4, 279);
+            this.tagThresholdTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.tagThresholdTitle.Name = "tagThresholdTitle";
-            this.tagThresholdTitle.Size = new System.Drawing.Size(134, 20);
+            this.tagThresholdTitle.Size = new System.Drawing.Size(168, 26);
             this.tagThresholdTitle.TabIndex = 26;
             this.tagThresholdTitle.Text = "Tag thresholds";
             // 
             // thresholdNote
             // 
             this.thresholdNote.AutoSize = true;
-            this.thresholdNote.Location = new System.Drawing.Point(5, 243);
-            this.thresholdNote.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.thresholdNote.Location = new System.Drawing.Point(7, 305);
+            this.thresholdNote.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.thresholdNote.Name = "thresholdNote";
-            this.thresholdNote.Size = new System.Drawing.Size(477, 40);
+            this.thresholdNote.Size = new System.Drawing.Size(588, 50);
             this.thresholdNote.TabIndex = 28;
             this.thresholdNote.Text = "This will be ignored when querying for user tags. Applying 0 means no limits.";
             // 
             // thresholdTableLayout
             // 
+            this.thresholdTableLayout.AutoSize = true;
             this.thresholdTableLayout.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.thresholdTableLayout.ColumnCount = 2;
             this.thresholdTableLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -546,26 +557,25 @@
             this.thresholdTableLayout.Controls.Add(this.minimalGenreThreshold, 1, 1);
             this.thresholdTableLayout.Controls.Add(this.minimalTagThreshold, 1, 0);
             this.thresholdTableLayout.Controls.Add(this.minTagPercentLabel, 0, 0);
-            this.thresholdTableLayout.Location = new System.Drawing.Point(5, 288);
-            this.thresholdTableLayout.Margin = new System.Windows.Forms.Padding(5);
+            this.thresholdTableLayout.Location = new System.Drawing.Point(7, 361);
+            this.thresholdTableLayout.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.thresholdTableLayout.Name = "thresholdTableLayout";
             this.thresholdTableLayout.RowCount = 4;
             this.thresholdTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.thresholdTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.thresholdTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.thresholdTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.thresholdTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 17F));
-            this.thresholdTableLayout.Size = new System.Drawing.Size(349, 152);
+            this.thresholdTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 21F));
+            this.thresholdTableLayout.Size = new System.Drawing.Size(408, 172);
             this.thresholdTableLayout.TabIndex = 27;
             // 
             // maxGenreLabel
             // 
             this.maxGenreLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.maxGenreLabel.AutoSize = true;
-            this.maxGenreLabel.Location = new System.Drawing.Point(2, 120);
-            this.maxGenreLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.maxGenreLabel.Location = new System.Drawing.Point(3, 138);
             this.maxGenreLabel.Name = "maxGenreLabel";
-            this.maxGenreLabel.Size = new System.Drawing.Size(209, 20);
+            this.maxGenreLabel.Size = new System.Drawing.Size(284, 25);
             this.maxGenreLabel.TabIndex = 11;
             this.maxGenreLabel.Text = "Maximum number of genres:";
             // 
@@ -573,10 +583,9 @@
             // 
             this.maxTagLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.maxTagLabel.AutoSize = true;
-            this.maxTagLabel.Location = new System.Drawing.Point(2, 80);
-            this.maxTagLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.maxTagLabel.Location = new System.Drawing.Point(3, 95);
             this.maxTagLabel.Name = "maxTagLabel";
-            this.maxTagLabel.Size = new System.Drawing.Size(191, 20);
+            this.maxTagLabel.Size = new System.Drawing.Size(259, 25);
             this.maxTagLabel.TabIndex = 10;
             this.maxTagLabel.Text = "Maximum number of tags:";
             // 
@@ -584,68 +593,66 @@
             // 
             this.minGenrePercentLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.minGenrePercentLabel.AutoSize = true;
-            this.minGenrePercentLabel.Location = new System.Drawing.Point(2, 44);
-            this.minGenrePercentLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.minGenrePercentLabel.Location = new System.Drawing.Point(3, 52);
             this.minGenrePercentLabel.Name = "minGenrePercentLabel";
-            this.minGenrePercentLabel.Size = new System.Drawing.Size(173, 20);
+            this.minGenrePercentLabel.Size = new System.Drawing.Size(237, 25);
             this.minGenrePercentLabel.TabIndex = 9;
             this.minGenrePercentLabel.Text = "Minimum genre vote %:";
             // 
             // maxNumberGenres
             // 
             this.maxNumberGenres.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.maxNumberGenres.Location = new System.Drawing.Point(218, 117);
-            this.maxNumberGenres.Margin = new System.Windows.Forms.Padding(5);
+            this.maxNumberGenres.Location = new System.Drawing.Point(297, 135);
+            this.maxNumberGenres.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.maxNumberGenres.Name = "maxNumberGenres";
-            this.maxNumberGenres.Size = new System.Drawing.Size(78, 26);
+            this.maxNumberGenres.Size = new System.Drawing.Size(104, 31);
             this.maxNumberGenres.TabIndex = 7;
             // 
             // maxNumberTags
             // 
             this.maxNumberTags.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.maxNumberTags.Location = new System.Drawing.Point(218, 77);
-            this.maxNumberTags.Margin = new System.Windows.Forms.Padding(5);
+            this.maxNumberTags.Location = new System.Drawing.Point(297, 92);
+            this.maxNumberTags.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.maxNumberTags.Name = "maxNumberTags";
-            this.maxNumberTags.Size = new System.Drawing.Size(78, 26);
+            this.maxNumberTags.Size = new System.Drawing.Size(104, 31);
             this.maxNumberTags.TabIndex = 6;
             // 
             // minimalGenreThreshold
             // 
             this.minimalGenreThreshold.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.minimalGenreThreshold.Location = new System.Drawing.Point(218, 41);
-            this.minimalGenreThreshold.Margin = new System.Windows.Forms.Padding(5);
+            this.minimalGenreThreshold.Location = new System.Drawing.Point(297, 49);
+            this.minimalGenreThreshold.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.minimalGenreThreshold.Name = "minimalGenreThreshold";
-            this.minimalGenreThreshold.Size = new System.Drawing.Size(78, 26);
+            this.minimalGenreThreshold.Size = new System.Drawing.Size(104, 31);
             this.minimalGenreThreshold.TabIndex = 5;
             // 
             // minimalTagThreshold
             // 
             this.minimalTagThreshold.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.minimalTagThreshold.Location = new System.Drawing.Point(218, 5);
-            this.minimalTagThreshold.Margin = new System.Windows.Forms.Padding(5);
+            this.minimalTagThreshold.Location = new System.Drawing.Point(297, 6);
+            this.minimalTagThreshold.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.minimalTagThreshold.Name = "minimalTagThreshold";
-            this.minimalTagThreshold.Size = new System.Drawing.Size(78, 26);
+            this.minimalTagThreshold.Size = new System.Drawing.Size(104, 31);
             this.minimalTagThreshold.TabIndex = 4;
             // 
             // minTagPercentLabel
             // 
             this.minTagPercentLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.minTagPercentLabel.AutoSize = true;
-            this.minTagPercentLabel.Location = new System.Drawing.Point(2, 8);
-            this.minTagPercentLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.minTagPercentLabel.Location = new System.Drawing.Point(3, 9);
             this.minTagPercentLabel.Name = "minTagPercentLabel";
-            this.minTagPercentLabel.Size = new System.Drawing.Size(155, 20);
+            this.minTagPercentLabel.Size = new System.Drawing.Size(212, 25);
             this.minTagPercentLabel.TabIndex = 8;
             this.minTagPercentLabel.Text = "Minimum tag vote %:";
             // 
             // fieldAssignmentTab
             // 
             this.fieldAssignmentTab.Controls.Add(this.fieldFlowLayout);
-            this.fieldAssignmentTab.Location = new System.Drawing.Point(4, 29);
-            this.fieldAssignmentTab.Margin = new System.Windows.Forms.Padding(2);
+            this.fieldAssignmentTab.Location = new System.Drawing.Point(8, 39);
+            this.fieldAssignmentTab.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.fieldAssignmentTab.Name = "fieldAssignmentTab";
-            this.fieldAssignmentTab.Padding = new System.Windows.Forms.Padding(2);
-            this.fieldAssignmentTab.Size = new System.Drawing.Size(496, 629);
+            this.fieldAssignmentTab.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.fieldAssignmentTab.Size = new System.Drawing.Size(656, 781);
             this.fieldAssignmentTab.TabIndex = 1;
             this.fieldAssignmentTab.Text = "Field Assignment";
             this.fieldAssignmentTab.UseVisualStyleBackColor = true;
@@ -661,18 +668,19 @@
             this.fieldFlowLayout.Controls.Add(this.otherTypePanel);
             this.fieldFlowLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.fieldFlowLayout.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.fieldFlowLayout.Location = new System.Drawing.Point(2, 2);
-            this.fieldFlowLayout.Margin = new System.Windows.Forms.Padding(2);
+            this.fieldFlowLayout.Location = new System.Drawing.Point(3, 2);
+            this.fieldFlowLayout.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.fieldFlowLayout.Name = "fieldFlowLayout";
-            this.fieldFlowLayout.Size = new System.Drawing.Size(492, 625);
+            this.fieldFlowLayout.Size = new System.Drawing.Size(650, 777);
             this.fieldFlowLayout.TabIndex = 0;
             // 
             // sepByEntityCheckBox
             // 
             this.sepByEntityCheckBox.AutoSize = true;
-            this.sepByEntityCheckBox.Location = new System.Drawing.Point(3, 3);
+            this.sepByEntityCheckBox.Location = new System.Drawing.Point(4, 4);
+            this.sepByEntityCheckBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.sepByEntityCheckBox.Name = "sepByEntityCheckBox";
-            this.sepByEntityCheckBox.Size = new System.Drawing.Size(411, 24);
+            this.sepByEntityCheckBox.Size = new System.Drawing.Size(554, 29);
             this.sepByEntityCheckBox.TabIndex = 0;
             this.sepByEntityCheckBox.Text = "Send tags to separate fields depending on entity type";
             this.sepByEntityCheckBox.UseVisualStyleBackColor = true;
@@ -682,20 +690,21 @@
             // 
             this.sepEntityNote.AutoSize = true;
             this.sepEntityNote.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.sepEntityNote.Location = new System.Drawing.Point(5, 30);
-            this.sepEntityNote.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.sepEntityNote.Location = new System.Drawing.Point(7, 37);
+            this.sepEntityNote.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.sepEntityNote.Name = "sepEntityNote";
-            this.sepEntityNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 9);
-            this.sepEntityNote.Size = new System.Drawing.Size(446, 49);
+            this.sepEntityNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 11);
+            this.sepEntityNote.Size = new System.Drawing.Size(609, 61);
             this.sepEntityNote.TabIndex = 2;
             this.sepEntityNote.Text = "Useful if you use separate tags for whole releases (e.g. album genres)";
             // 
             // recordingGenreLabel
             // 
             this.recordingGenreLabel.AutoSize = true;
-            this.recordingGenreLabel.Location = new System.Drawing.Point(3, 79);
+            this.recordingGenreLabel.Location = new System.Drawing.Point(4, 98);
+            this.recordingGenreLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.recordingGenreLabel.Name = "recordingGenreLabel";
-            this.recordingGenreLabel.Size = new System.Drawing.Size(157, 20);
+            this.recordingGenreLabel.Size = new System.Drawing.Size(212, 25);
             this.recordingGenreLabel.TabIndex = 10;
             this.recordingGenreLabel.Text = "Send genre tags to...";
             // 
@@ -703,17 +712,19 @@
             // 
             this.recordingGenreComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.recordingGenreComboBox.Enabled = false;
-            this.recordingGenreComboBox.Location = new System.Drawing.Point(3, 102);
+            this.recordingGenreComboBox.Location = new System.Drawing.Point(4, 127);
+            this.recordingGenreComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.recordingGenreComboBox.Name = "recordingGenreComboBox";
-            this.recordingGenreComboBox.Size = new System.Drawing.Size(231, 28);
+            this.recordingGenreComboBox.Size = new System.Drawing.Size(307, 33);
             this.recordingGenreComboBox.TabIndex = 11;
             // 
             // recordingTagLabel
             // 
             this.recordingTagLabel.AutoSize = true;
-            this.recordingTagLabel.Location = new System.Drawing.Point(3, 133);
+            this.recordingTagLabel.Location = new System.Drawing.Point(4, 164);
+            this.recordingTagLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.recordingTagLabel.Name = "recordingTagLabel";
-            this.recordingTagLabel.Size = new System.Drawing.Size(182, 20);
+            this.recordingTagLabel.Size = new System.Drawing.Size(248, 25);
             this.recordingTagLabel.TabIndex = 8;
             this.recordingTagLabel.Text = "Send all (other) tags to...";
             // 
@@ -721,18 +732,20 @@
             // 
             this.recordingTagComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.recordingTagComboBox.FormattingEnabled = true;
-            this.recordingTagComboBox.Location = new System.Drawing.Point(3, 156);
+            this.recordingTagComboBox.Location = new System.Drawing.Point(4, 193);
+            this.recordingTagComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.recordingTagComboBox.Name = "recordingTagComboBox";
-            this.recordingTagComboBox.Size = new System.Drawing.Size(231, 28);
+            this.recordingTagComboBox.Size = new System.Drawing.Size(307, 33);
             this.recordingTagComboBox.TabIndex = 9;
             // 
             // otherTypePanel
             // 
             this.otherTypePanel.Controls.Add(this.flowLayoutPanel3);
             this.otherTypePanel.Dock = System.Windows.Forms.DockStyle.Top;
-            this.otherTypePanel.Location = new System.Drawing.Point(3, 190);
+            this.otherTypePanel.Location = new System.Drawing.Point(4, 234);
+            this.otherTypePanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.otherTypePanel.Name = "otherTypePanel";
-            this.otherTypePanel.Size = new System.Drawing.Size(450, 245);
+            this.otherTypePanel.Size = new System.Drawing.Size(615, 306);
             this.otherTypePanel.TabIndex = 22;
             // 
             // flowLayoutPanel3
@@ -748,16 +761,18 @@
             this.flowLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flowLayoutPanel3.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.flowLayoutPanel3.Location = new System.Drawing.Point(0, 0);
+            this.flowLayoutPanel3.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.flowLayoutPanel3.Name = "flowLayoutPanel3";
-            this.flowLayoutPanel3.Size = new System.Drawing.Size(450, 245);
+            this.flowLayoutPanel3.Size = new System.Drawing.Size(615, 306);
             this.flowLayoutPanel3.TabIndex = 0;
             // 
             // releaseGenreLabel
             // 
             this.releaseGenreLabel.AutoSize = true;
-            this.releaseGenreLabel.Location = new System.Drawing.Point(3, 0);
+            this.releaseGenreLabel.Location = new System.Drawing.Point(4, 0);
+            this.releaseGenreLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.releaseGenreLabel.Name = "releaseGenreLabel";
-            this.releaseGenreLabel.Size = new System.Drawing.Size(213, 20);
+            this.releaseGenreLabel.Size = new System.Drawing.Size(289, 25);
             this.releaseGenreLabel.TabIndex = 16;
             this.releaseGenreLabel.Text = "Send release genre tags to...";
             // 
@@ -765,17 +780,19 @@
             // 
             this.releaseGenreComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.releaseGenreComboBox.Enabled = false;
-            this.releaseGenreComboBox.Location = new System.Drawing.Point(3, 23);
+            this.releaseGenreComboBox.Location = new System.Drawing.Point(4, 29);
+            this.releaseGenreComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.releaseGenreComboBox.Name = "releaseGenreComboBox";
-            this.releaseGenreComboBox.Size = new System.Drawing.Size(231, 28);
+            this.releaseGenreComboBox.Size = new System.Drawing.Size(307, 33);
             this.releaseGenreComboBox.TabIndex = 17;
             // 
             // releaseTagLabel
             // 
             this.releaseTagLabel.AutoSize = true;
-            this.releaseTagLabel.Location = new System.Drawing.Point(3, 54);
+            this.releaseTagLabel.Location = new System.Drawing.Point(4, 66);
+            this.releaseTagLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.releaseTagLabel.Name = "releaseTagLabel";
-            this.releaseTagLabel.Size = new System.Drawing.Size(238, 20);
+            this.releaseTagLabel.Size = new System.Drawing.Size(325, 25);
             this.releaseTagLabel.TabIndex = 14;
             this.releaseTagLabel.Text = "Send all (other) release tags to...";
             // 
@@ -783,17 +800,19 @@
             // 
             this.releaseTagComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.releaseTagComboBox.FormattingEnabled = true;
-            this.releaseTagComboBox.Location = new System.Drawing.Point(3, 77);
+            this.releaseTagComboBox.Location = new System.Drawing.Point(4, 95);
+            this.releaseTagComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.releaseTagComboBox.Name = "releaseTagComboBox";
-            this.releaseTagComboBox.Size = new System.Drawing.Size(231, 28);
+            this.releaseTagComboBox.Size = new System.Drawing.Size(307, 33);
             this.releaseTagComboBox.TabIndex = 15;
             // 
             // releaseGroupGenreLabel
             // 
             this.releaseGroupGenreLabel.AutoSize = true;
-            this.releaseGroupGenreLabel.Location = new System.Drawing.Point(3, 108);
+            this.releaseGroupGenreLabel.Location = new System.Drawing.Point(4, 132);
+            this.releaseGroupGenreLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.releaseGroupGenreLabel.Name = "releaseGroupGenreLabel";
-            this.releaseGroupGenreLabel.Size = new System.Drawing.Size(258, 20);
+            this.releaseGroupGenreLabel.Size = new System.Drawing.Size(350, 25);
             this.releaseGroupGenreLabel.TabIndex = 20;
             this.releaseGroupGenreLabel.Text = "Send release group genre tags to...";
             // 
@@ -801,17 +820,19 @@
             // 
             this.releaseGroupGenreComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.releaseGroupGenreComboBox.Enabled = false;
-            this.releaseGroupGenreComboBox.Location = new System.Drawing.Point(3, 131);
+            this.releaseGroupGenreComboBox.Location = new System.Drawing.Point(4, 161);
+            this.releaseGroupGenreComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.releaseGroupGenreComboBox.Name = "releaseGroupGenreComboBox";
-            this.releaseGroupGenreComboBox.Size = new System.Drawing.Size(231, 28);
+            this.releaseGroupGenreComboBox.Size = new System.Drawing.Size(307, 33);
             this.releaseGroupGenreComboBox.TabIndex = 21;
             // 
             // releaseGroupTagLabel
             // 
             this.releaseGroupTagLabel.AutoSize = true;
-            this.releaseGroupTagLabel.Location = new System.Drawing.Point(3, 162);
+            this.releaseGroupTagLabel.Location = new System.Drawing.Point(4, 198);
+            this.releaseGroupTagLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.releaseGroupTagLabel.Name = "releaseGroupTagLabel";
-            this.releaseGroupTagLabel.Size = new System.Drawing.Size(283, 20);
+            this.releaseGroupTagLabel.Size = new System.Drawing.Size(386, 25);
             this.releaseGroupTagLabel.TabIndex = 18;
             this.releaseGroupTagLabel.Text = "Send all (other) release group tags to...";
             // 
@@ -819,19 +840,20 @@
             // 
             this.releaseGroupTagComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.releaseGroupTagComboBox.FormattingEnabled = true;
-            this.releaseGroupTagComboBox.Location = new System.Drawing.Point(3, 185);
+            this.releaseGroupTagComboBox.Location = new System.Drawing.Point(4, 227);
+            this.releaseGroupTagComboBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.releaseGroupTagComboBox.Name = "releaseGroupTagComboBox";
-            this.releaseGroupTagComboBox.Size = new System.Drawing.Size(231, 28);
+            this.releaseGroupTagComboBox.Size = new System.Drawing.Size(307, 33);
             this.releaseGroupTagComboBox.TabIndex = 19;
             // 
             // individualTagMoveTab
             // 
             this.individualTagMoveTab.Controls.Add(this.tagMoveLayout);
-            this.individualTagMoveTab.Location = new System.Drawing.Point(4, 29);
-            this.individualTagMoveTab.Margin = new System.Windows.Forms.Padding(2);
+            this.individualTagMoveTab.Location = new System.Drawing.Point(8, 39);
+            this.individualTagMoveTab.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.individualTagMoveTab.Name = "individualTagMoveTab";
-            this.individualTagMoveTab.Padding = new System.Windows.Forms.Padding(2);
-            this.individualTagMoveTab.Size = new System.Drawing.Size(496, 629);
+            this.individualTagMoveTab.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.individualTagMoveTab.Size = new System.Drawing.Size(656, 781);
             this.individualTagMoveTab.TabIndex = 2;
             this.individualTagMoveTab.Text = "Individual Tag Moving";
             this.individualTagMoveTab.UseVisualStyleBackColor = true;
@@ -845,8 +867,8 @@
             this.tagMoveLayout.Controls.Add(this.tagMoveCheckBox, 0, 0);
             this.tagMoveLayout.Controls.Add(this.tagMoveTable, 0, 2);
             this.tagMoveLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tagMoveLayout.Location = new System.Drawing.Point(2, 2);
-            this.tagMoveLayout.Margin = new System.Windows.Forms.Padding(5);
+            this.tagMoveLayout.Location = new System.Drawing.Point(3, 2);
+            this.tagMoveLayout.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.tagMoveLayout.Name = "tagMoveLayout";
             this.tagMoveLayout.RowCount = 5;
             this.tagMoveLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -854,18 +876,18 @@
             this.tagMoveLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tagMoveLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tagMoveLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tagMoveLayout.Size = new System.Drawing.Size(492, 625);
+            this.tagMoveLayout.Size = new System.Drawing.Size(650, 777);
             this.tagMoveLayout.TabIndex = 2;
             // 
             // tagMoveNote
             // 
             this.tagMoveNote.AutoSize = true;
             this.tagMoveNote.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.tagMoveNote.Location = new System.Drawing.Point(5, 34);
-            this.tagMoveNote.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.tagMoveNote.Location = new System.Drawing.Point(7, 41);
+            this.tagMoveNote.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.tagMoveNote.Name = "tagMoveNote";
-            this.tagMoveNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 9);
-            this.tagMoveNote.Size = new System.Drawing.Size(482, 69);
+            this.tagMoveNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 11);
+            this.tagMoveNote.Size = new System.Drawing.Size(636, 111);
             this.tagMoveNote.TabIndex = 1;
             this.tagMoveNote.Text = "Useful if MusicBrainz doesn\'t consider any tags you use as genres. Note that this" +
     " overrides anything in the Field Assignment tab, and that if you find/replace ta" +
@@ -874,10 +896,10 @@
             // tagMoveCheckBox
             // 
             this.tagMoveCheckBox.AutoSize = true;
-            this.tagMoveCheckBox.Location = new System.Drawing.Point(5, 5);
-            this.tagMoveCheckBox.Margin = new System.Windows.Forms.Padding(5);
+            this.tagMoveCheckBox.Location = new System.Drawing.Point(7, 6);
+            this.tagMoveCheckBox.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.tagMoveCheckBox.Name = "tagMoveCheckBox";
-            this.tagMoveCheckBox.Size = new System.Drawing.Size(374, 24);
+            this.tagMoveCheckBox.Size = new System.Drawing.Size(506, 29);
             this.tagMoveCheckBox.TabIndex = 0;
             this.tagMoveCheckBox.Text = "Send tags to a specific field as configured below";
             this.tagMoveCheckBox.UseVisualStyleBackColor = true;
@@ -891,12 +913,12 @@
             this.fieldToMoveTo});
             this.tagMoveTable.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tagMoveTable.Enabled = false;
-            this.tagMoveTable.Location = new System.Drawing.Point(2, 105);
-            this.tagMoveTable.Margin = new System.Windows.Forms.Padding(2);
+            this.tagMoveTable.Location = new System.Drawing.Point(3, 154);
+            this.tagMoveTable.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.tagMoveTable.Name = "tagMoveTable";
             this.tagMoveTable.RowHeadersWidth = 72;
             this.tagMoveTable.RowTemplate.Height = 31;
-            this.tagMoveTable.Size = new System.Drawing.Size(488, 518);
+            this.tagMoveTable.Size = new System.Drawing.Size(644, 621);
             this.tagMoveTable.TabIndex = 2;
             // 
             // tagName
@@ -905,7 +927,7 @@
             this.tagName.HeaderText = "Tag";
             this.tagName.MinimumWidth = 9;
             this.tagName.Name = "tagName";
-            this.tagName.Width = 72;
+            this.tagName.Width = 94;
             // 
             // fieldToMoveTo
             // 
@@ -917,11 +939,11 @@
             // findReplacePage
             // 
             this.findReplacePage.Controls.Add(this.findReplaceTable);
-            this.findReplacePage.Location = new System.Drawing.Point(4, 29);
-            this.findReplacePage.Margin = new System.Windows.Forms.Padding(5);
+            this.findReplacePage.Location = new System.Drawing.Point(8, 39);
+            this.findReplacePage.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.findReplacePage.Name = "findReplacePage";
-            this.findReplacePage.Padding = new System.Windows.Forms.Padding(5);
-            this.findReplacePage.Size = new System.Drawing.Size(508, 666);
+            this.findReplacePage.Padding = new System.Windows.Forms.Padding(7, 6, 7, 6);
+            this.findReplacePage.Size = new System.Drawing.Size(672, 814);
             this.findReplacePage.TabIndex = 1;
             this.findReplacePage.Text = "Find and Replace";
             this.findReplacePage.UseVisualStyleBackColor = true;
@@ -934,11 +956,11 @@
             this.findColumn,
             this.replaceColumn});
             this.findReplaceTable.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.findReplaceTable.Location = new System.Drawing.Point(5, 5);
-            this.findReplaceTable.Margin = new System.Windows.Forms.Padding(5);
+            this.findReplaceTable.Location = new System.Drawing.Point(7, 6);
+            this.findReplaceTable.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.findReplaceTable.Name = "findReplaceTable";
             this.findReplaceTable.RowHeadersWidth = 82;
-            this.findReplaceTable.Size = new System.Drawing.Size(498, 656);
+            this.findReplaceTable.Size = new System.Drawing.Size(658, 802);
             this.findReplaceTable.TabIndex = 0;
             // 
             // findColumn
@@ -956,9 +978,10 @@
             // otherSettingsPage
             // 
             this.otherSettingsPage.Controls.Add(this.flowLayoutPanel1);
-            this.otherSettingsPage.Location = new System.Drawing.Point(4, 29);
+            this.otherSettingsPage.Location = new System.Drawing.Point(8, 39);
+            this.otherSettingsPage.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.otherSettingsPage.Name = "otherSettingsPage";
-            this.otherSettingsPage.Size = new System.Drawing.Size(508, 666);
+            this.otherSettingsPage.Size = new System.Drawing.Size(671, 828);
             this.otherSettingsPage.TabIndex = 2;
             this.otherSettingsPage.Text = "Other Settings";
             this.otherSettingsPage.UseVisualStyleBackColor = true;
@@ -979,30 +1002,30 @@
             this.flowLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flowLayoutPanel1.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.flowLayoutPanel1.Location = new System.Drawing.Point(0, 0);
-            this.flowLayoutPanel1.Margin = new System.Windows.Forms.Padding(5);
+            this.flowLayoutPanel1.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-            this.flowLayoutPanel1.Padding = new System.Windows.Forms.Padding(7, 8, 7, 8);
-            this.flowLayoutPanel1.Size = new System.Drawing.Size(508, 666);
+            this.flowLayoutPanel1.Padding = new System.Windows.Forms.Padding(9, 10, 9, 10);
+            this.flowLayoutPanel1.Size = new System.Drawing.Size(671, 828);
             this.flowLayoutPanel1.TabIndex = 0;
             // 
             // tagSubmitModeLabel
             // 
             this.tagSubmitModeLabel.AutoSize = true;
             this.tagSubmitModeLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tagSubmitModeLabel.Location = new System.Drawing.Point(12, 8);
-            this.tagSubmitModeLabel.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.tagSubmitModeLabel.Location = new System.Drawing.Point(16, 10);
+            this.tagSubmitModeLabel.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.tagSubmitModeLabel.Name = "tagSubmitModeLabel";
-            this.tagSubmitModeLabel.Size = new System.Drawing.Size(192, 20);
+            this.tagSubmitModeLabel.Size = new System.Drawing.Size(244, 26);
             this.tagSubmitModeLabel.TabIndex = 0;
             this.tagSubmitModeLabel.Text = "Tag submission mode";
             // 
             // appendRadioButton
             // 
             this.appendRadioButton.AutoSize = true;
-            this.appendRadioButton.Location = new System.Drawing.Point(12, 33);
-            this.appendRadioButton.Margin = new System.Windows.Forms.Padding(5);
+            this.appendRadioButton.Location = new System.Drawing.Point(16, 42);
+            this.appendRadioButton.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.appendRadioButton.Name = "appendRadioButton";
-            this.appendRadioButton.Size = new System.Drawing.Size(347, 24);
+            this.appendRadioButton.Size = new System.Drawing.Size(469, 29);
             this.appendRadioButton.TabIndex = 1;
             this.appendRadioButton.TabStop = true;
             this.appendRadioButton.Text = "Append tags to existing tags on MusicBrainz";
@@ -1011,10 +1034,10 @@
             // replaceRadioButton
             // 
             this.replaceRadioButton.AutoSize = true;
-            this.replaceRadioButton.Location = new System.Drawing.Point(12, 67);
-            this.replaceRadioButton.Margin = new System.Windows.Forms.Padding(5);
+            this.replaceRadioButton.Location = new System.Drawing.Point(16, 83);
+            this.replaceRadioButton.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.replaceRadioButton.Name = "replaceRadioButton";
-            this.replaceRadioButton.Size = new System.Drawing.Size(429, 24);
+            this.replaceRadioButton.Size = new System.Drawing.Size(583, 29);
             this.replaceRadioButton.TabIndex = 2;
             this.replaceRadioButton.TabStop = true;
             this.replaceRadioButton.Text = "Clear existing tags when submitting tags to MusicBrainz.";
@@ -1024,11 +1047,11 @@
             // 
             this.tagSubmitNote.AutoSize = true;
             this.tagSubmitNote.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tagSubmitNote.Location = new System.Drawing.Point(12, 96);
-            this.tagSubmitNote.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.tagSubmitNote.Location = new System.Drawing.Point(16, 118);
+            this.tagSubmitNote.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.tagSubmitNote.Name = "tagSubmitNote";
-            this.tagSubmitNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
-            this.tagSubmitNote.Size = new System.Drawing.Size(482, 68);
+            this.tagSubmitNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 10);
+            this.tagSubmitNote.Size = new System.Drawing.Size(632, 88);
             this.tagSubmitNote.TabIndex = 3;
             this.tagSubmitNote.Text = "Append is enabled by default to prevent the accidental wiping of tags you already" +
     " have saved to MusicBrainz. If you are happy with replacing already existing tag" +
@@ -1038,20 +1061,21 @@
             // 
             this.importExportLabel.AutoSize = true;
             this.importExportLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.importExportLabel.Location = new System.Drawing.Point(12, 164);
-            this.importExportLabel.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.importExportLabel.Location = new System.Drawing.Point(16, 206);
+            this.importExportLabel.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.importExportLabel.Name = "importExportLabel";
-            this.importExportLabel.Padding = new System.Windows.Forms.Padding(0, 5, 0, 0);
-            this.importExportLabel.Size = new System.Drawing.Size(176, 25);
+            this.importExportLabel.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.importExportLabel.Size = new System.Drawing.Size(222, 32);
             this.importExportLabel.TabIndex = 4;
             this.importExportLabel.Text = "Export / import data";
             // 
             // exportLink
             // 
             this.exportLink.AutoSize = true;
-            this.exportLink.Location = new System.Drawing.Point(10, 189);
+            this.exportLink.Location = new System.Drawing.Point(13, 238);
+            this.exportLink.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.exportLink.Name = "exportLink";
-            this.exportLink.Size = new System.Drawing.Size(91, 20);
+            this.exportLink.Size = new System.Drawing.Size(122, 25);
             this.exportLink.TabIndex = 5;
             this.exportLink.TabStop = true;
             this.exportLink.Text = "Export data";
@@ -1060,10 +1084,11 @@
             // importLink
             // 
             this.importLink.AutoSize = true;
-            this.importLink.Location = new System.Drawing.Point(10, 209);
+            this.importLink.Location = new System.Drawing.Point(13, 263);
+            this.importLink.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.importLink.Name = "importLink";
-            this.importLink.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
-            this.importLink.Size = new System.Drawing.Size(91, 28);
+            this.importLink.Padding = new System.Windows.Forms.Padding(0, 0, 0, 10);
+            this.importLink.Size = new System.Drawing.Size(119, 35);
             this.importLink.TabIndex = 6;
             this.importLink.TabStop = true;
             this.importLink.Text = "Import data";
@@ -1073,11 +1098,11 @@
             // 
             this.resetTitle.AutoSize = true;
             this.resetTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.resetTitle.Location = new System.Drawing.Point(12, 237);
-            this.resetTitle.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.resetTitle.Location = new System.Drawing.Point(16, 298);
+            this.resetTitle.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.resetTitle.Name = "resetTitle";
-            this.resetTitle.Padding = new System.Windows.Forms.Padding(0, 5, 0, 0);
-            this.resetTitle.Size = new System.Drawing.Size(143, 25);
+            this.resetTitle.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.resetTitle.Size = new System.Drawing.Size(180, 32);
             this.resetTitle.TabIndex = 7;
             this.resetTitle.Text = "Reset to default";
             // 
@@ -1085,20 +1110,21 @@
             // 
             this.resetDescription.AutoSize = true;
             this.resetDescription.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.resetDescription.Location = new System.Drawing.Point(12, 262);
-            this.resetDescription.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.resetDescription.Location = new System.Drawing.Point(16, 330);
+            this.resetDescription.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
             this.resetDescription.Name = "resetDescription";
-            this.resetDescription.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
-            this.resetDescription.Size = new System.Drawing.Size(468, 88);
+            this.resetDescription.Padding = new System.Windows.Forms.Padding(0, 0, 0, 10);
+            this.resetDescription.Size = new System.Drawing.Size(637, 114);
             this.resetDescription.TabIndex = 8;
             this.resetDescription.Text = resources.GetString("resetDescription.Text");
             // 
             // resetLink
             // 
             this.resetLink.AutoSize = true;
-            this.resetLink.Location = new System.Drawing.Point(10, 350);
+            this.resetLink.Location = new System.Drawing.Point(13, 444);
+            this.resetLink.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.resetLink.Name = "resetLink";
-            this.resetLink.Size = new System.Drawing.Size(112, 20);
+            this.resetLink.Size = new System.Drawing.Size(149, 25);
             this.resetLink.TabIndex = 9;
             this.resetLink.TabStop = true;
             this.resetLink.Text = "Reset settings";
@@ -1112,23 +1138,23 @@
             this.mainLayoutPanel.Controls.Add(this.mainTabControl, 0, 0);
             this.mainLayoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.mainLayoutPanel.Location = new System.Drawing.Point(0, 0);
-            this.mainLayoutPanel.Margin = new System.Windows.Forms.Padding(5);
+            this.mainLayoutPanel.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.mainLayoutPanel.Name = "mainLayoutPanel";
             this.mainLayoutPanel.RowCount = 2;
             this.mainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.mainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.mainLayoutPanel.Size = new System.Drawing.Size(526, 804);
+            this.mainLayoutPanel.Size = new System.Drawing.Size(701, 1005);
             this.mainLayoutPanel.TabIndex = 6;
             // 
             // TagBindingConfig
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
-            this.ClientSize = new System.Drawing.Size(526, 804);
+            this.ClientSize = new System.Drawing.Size(701, 1005);
             this.Controls.Add(this.mainLayoutPanel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(5);
+            this.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "TagBindingConfig";
