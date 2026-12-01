@@ -89,7 +89,7 @@ namespace plugin
 
             // MusicBrainz will reject requests that don't come from valid user agents.
             string stringVer = $"{ver.Major}.{ver.Minor}.{ver.Revision}";
-            MBzHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"mb_MusicBrainzSync/{stringVer} ( https://github.com/FlakyBlueJay/mb_musicbrainzsync )");
+            MBzHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"mb_MusicBrainzSync/{stringVer} ( https://github.com/FlakyBlueJay )");
 
             // check if the user is logged in or not.
             if (string.IsNullOrEmpty(Settings.Default.refreshToken))
@@ -142,7 +142,8 @@ namespace plugin
                     }
                     break;
                 case System.Net.HttpStatusCode.ServiceUnavailable:
-                    errorMessage = "MusicBrainz returned a service unavailable error (code 503). This generally means the plugin has hit the rate limit. Try again later.";
+                    errorMessage = "MusicBrainz returned a service unavailable error (code 503). This generally means the plugin has hit the rate limit. Try again later." +
+                        "\n\nIt's worth pointing out that MusicBrainz has been getting hammered by bots, and its rate limiter impacts legitimate applications like this one.";
                     break;
                 default:
                     errorMessage = $"MusicBrainz returned a {statusCode} error. This hasn't been properly caught by the plugin.\n\n" +

@@ -178,9 +178,6 @@ namespace MusicBeePlugin
             about.ReceiveNotifications = (ReceiveNotificationFlags.StartupOnly);
             about.ConfigurationPanelHeight = 90;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function
             // DO NOT decrease this height without testing on 100% and 200% DPI scaling!
-            
-            AddMenuItems();
-
             return about;
         }
 
@@ -274,7 +271,7 @@ namespace MusicBeePlugin
 
         // receive event notifications from MusicBee
         // you need to set about.ReceiveNotificationFlags = PlayerEvents to receive all notifications, and not just the startup event
-        public async Task ReceiveNotification(string sourceFileUrl, NotificationType type)
+        public void ReceiveNotification(string sourceFileUrl, NotificationType type)
         {
             // perform some action depending on the notification type
             switch (type)
@@ -286,6 +283,7 @@ namespace MusicBeePlugin
                     mbz.LoginSuccessful += mbz_OnLoginSuccessful;
                     mbz.AccessRevoked += mbz_OnAccessRevoked;
                     mbz.ErrorOccurred += mbz_OnErrorOccurred;
+                    AddMenuItems();
                     bool MeBMigrationNeeded =
                         (!plugin.Properties.Settings.Default.MetaBrainzMigrationDone
                         && !string.IsNullOrEmpty(Settings.Default.refreshToken));
@@ -303,8 +301,7 @@ namespace MusicBeePlugin
 
                     if (!string.IsNullOrEmpty(plugin.Properties.Settings.Default.refreshToken))
                     {
-                        await mbz.RefreshUserAuthAsync();
-                        mbApiInterface.MB_SetBackgroundTaskMessage($"mb_MusicBrainzSync: Logged in as {mbz.user}");
+                        var result = Task.Run(() => mbz.RefreshUserAuthAsync()).Result;
                     }
 
                     break;
@@ -374,6 +371,7 @@ namespace MusicBeePlugin
 
         private void mbz_OnAccessRevoked(object sender, EventArgs e)
         {
+            mbzAuthLabel.Enabled = true; mbzCancelLabel.Hide();
             authConfigPanel.Show(); postAuthConfigPanel.Hide();
         }
 

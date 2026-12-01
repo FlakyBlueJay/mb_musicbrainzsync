@@ -7,14 +7,20 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace plugin
 {
     internal class OAuthService
     {
+        private const string OAuthStateKey = "state";
+        private const string OAuthCodeKey = "code";
+        private const string ErrorKey = "error";
+
         private readonly MusicBrainzWebService musicBrainzService;
 
-        private string LoopbackUri = "http://127.0.0.1:8080/mbsync/auth/";
+        private const string LoopbackUri = "http://127.0.0.1:8080/mbsync/auth/";
+        private const string LoopbackSuffix = "mbsync/auth/";
 
         private byte[] _codeVerifier = new byte[32];
 
@@ -107,7 +113,7 @@ namespace plugin
             try
             {
 
-                if (request.Url.OriginalString.Contains("mbsync/auth"))
+                if (request.Url.OriginalString.Contains(LoopbackSuffix))
                 {
                     foreach (string s in request.QueryString.AllKeys)
                     {
@@ -116,18 +122,19 @@ namespace plugin
 
                     // TODO convert to const: state, code, error
                     string OAuthCode = string.Empty;
-                    if (request.QueryString.AllKeys.Contains("state"))
+                    if (request.QueryString.AllKeys.Contains(OAuthStateKey))
                     {
-                        string callback = VerifyAuthState(request.QueryString["state"]);
+                        string state = request.QueryString[OAuthStateKey];
+                        string callback = VerifyAuthState(state);
                         if (!string.IsNullOrEmpty(callback))
                         {
 #if DEBUG
                             bodyLog.Add($"State access worked. Callback: {callback}");
 #endif
 
-                            if (request.QueryString.AllKeys.Contains("code"))
+                            if (request.QueryString.AllKeys.Contains(OAuthCodeKey))
                             {
-                                OAuthCode = request.QueryString["code"];
+                                OAuthCode = request.QueryString[OAuthCodeKey];
                             }
 
                         }
@@ -145,8 +152,8 @@ namespace plugin
                     }
                     else
                     {
-                        if (request.QueryString.AllKeys.Contains("error"))
-                            throw new Exception(WebUtility.HtmlEncode(request.QueryString["error"]));
+                        if (request.QueryString.AllKeys.Contains(ErrorKey))
+                            throw new Exception(WebUtility.HtmlEncode(request.QueryString[ErrorKey]));
                         throw new Exception("Error: No authentication code received.");
                     }
                 }
@@ -155,29 +162,19 @@ namespace plugin
                     throw new Exception("Attempting to access an invalid endpoint.");
                 }
             }
+            catch (JsonReaderException _)
+            {
+                string error = CreateErrorHtml("Couldn't parse login details. It's likely you've hit MusicBrainz's anti-bot verifier. Try again later.");
+                bodyLog.Add(error);
+                _states.Clear();
+                musicBrainzService.OnOAuthLoginCancelled();
+            }
             // TODO catch OAuth exceptions separately.
             catch (Exception e)
             {
-                bodyLog.Clear();
-                string errorLog = @"
-                    <div class=@error-message@>
-                       <b id=@error-title@>Error: OAuth did not work due to a caught exception. Try authenticating again.</b>
-                        <p>Message: <span class=@code@>{0}</span></p>
-                    </div>
-                ";
-                errorLog = string.Format(errorLog, WebUtility.HtmlEncode(e.Message)).Replace('@', '"');
-                bodyLog.Add(errorLog);
-#if DEBUG
-                string stackLog = @"
-                    <div class=@error-message@>
-                       <b>Stack trace:</b>
-                        <p class=@code@>{0}</p>
-                    </div>
-                ";
-                stackLog = string.Format(stackLog, WebUtility.HtmlEncode(e.StackTrace)).Replace('@', '"');
-                bodyLog.Add(stackLog);
+                string error = CreateErrorHtml(e);
+                bodyLog.Add(error);
 
-#endif
                 _states.Clear();
                 musicBrainzService.OnOAuthLoginCancelled();
             }
@@ -222,6 +219,44 @@ namespace plugin
             }
         }
 
+        private string CreateErrorHtml(string message)
+        {
+            string errorLog = @"
+                    <div class=@error-message@>
+                       <b id=@error-title@>Error: OAuth did not work due to an error. Try authenticating again.</b>
+                        <p>{0}</p>
+                    </div>
+                ";
+            
+            errorLog = string.Format(errorLog, WebUtility.HtmlEncode(message)).Replace('@', '"');
+            return errorLog;
+            //bodyLog.Add(errorLog);
+        }
+        private string CreateErrorHtml(Exception e)
+        {
+            string errorLog = @"
+                    <div class=@error-message@>
+                       <b id=@error-title@>Error: OAuth did not work due to a caught exception. Try authenticating again.</b>
+                        <p>Message: <span class=@code@>{0}</span></p>
+                    </div>
+                ";
+
+            errorLog = string.Format(errorLog, WebUtility.HtmlEncode(e.Message)).Replace('@', '"');
+
+#if DEBUG
+            string stackLog = @"
+                    <div class=@error-message@>
+                       <b>Stack trace:</b>
+                        <p class=@code@>{0}</p>
+                    </div>
+                ";
+            stackLog = string.Format(stackLog, WebUtility.HtmlEncode(e.StackTrace)).Replace('@', '"');
+            errorLog = errorLog + stackLog;
+#endif
+
+            return errorLog;
+            //bodyLog.Add(errorLog);
+        }
         private string CreateCodeChallenge()
         {
             byte[] randomBytes = new byte[32];
