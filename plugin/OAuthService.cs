@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 using System.Net;
@@ -13,9 +12,7 @@ namespace plugin
 {
     internal class OAuthService
     {
-
         private readonly MusicBrainzWebService musicBrainzService;
-
 
         private string LoopbackUri = "http://127.0.0.1:8080/mbsync/auth/";
 
@@ -27,7 +24,6 @@ namespace plugin
             "musicbrainz:tag",
             "musicbrainz:rating"
         };
-
         private Dictionary<string, string> _states = new Dictionary<string, string>();
 
         public OAuthService(MusicBrainzWebService musicBrainzService)
